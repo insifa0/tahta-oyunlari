@@ -4,8 +4,17 @@ import { EDGE_CONFIG, FACES, NET_PRESETS, getStepProgress } from './nets.js';
 
 const THREE_FACE_CAM_POS = new THREE.Vector3(3.6, 3.2, 4.0);
 const THREE_FACE_TARGET = new THREE.Vector3(0, 0.45, 0);
-const TOP_DOWN_CAM_POS = new THREE.Vector3(0, 7.2, 0.01);
+const TOP_DOWN_CAM_POS = new THREE.Vector3(0, 7.6, 0.01);
 const TOP_DOWN_TARGET = new THREE.Vector3(0, 0, 0);
+
+const DICE_PIPS = {
+  1: [[0.5, 0.5]],
+  2: [[0.28, 0.28], [0.72, 0.72]],
+  3: [[0.28, 0.28], [0.5, 0.5], [0.72, 0.72]],
+  4: [[0.28, 0.28], [0.72, 0.28], [0.28, 0.72], [0.72, 0.72]],
+  5: [[0.28, 0.28], [0.72, 0.28], [0.5, 0.5], [0.28, 0.72], [0.72, 0.72]],
+  6: [[0.3, 0.24], [0.7, 0.24], [0.3, 0.5], [0.7, 0.5], [0.3, 0.76], [0.7, 0.76]],
+};
 
 function createFaceTexture(face, labelMode) {
   const canvas = document.createElement('canvas');
@@ -16,7 +25,6 @@ function createFaceTexture(face, labelMode) {
   ctx.fillStyle = face.color;
   ctx.fillRect(0, 0, 512, 512);
 
-  // Inner toy bevel frame
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.36)';
   ctx.lineWidth = 22;
   ctx.strokeRect(22, 22, 468, 468);
@@ -25,20 +33,57 @@ function createFaceTexture(face, labelMode) {
   ctx.lineWidth = 10;
   ctx.strokeRect(6, 6, 500, 500);
 
-  if (labelMode !== 'none') {
-    const labelText = labelMode === 'number' ? face.number : face.label;
+  if (labelMode === 'dice') {
     ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
     ctx.beginPath();
-    ctx.arc(256, 256, 98, 0, Math.PI * 2);
+    ctx.roundRect(76, 76, 360, 360, 48);
+    ctx.fill();
+    ctx.lineWidth = 8;
+    ctx.strokeStyle = '#2D1B0E';
+    ctx.stroke();
+
+    const pips = DICE_PIPS[face.dice] || DICE_PIPS[1];
+    ctx.fillStyle = '#2D1B0E';
+    for (const [nx, ny] of pips) {
+      ctx.beginPath();
+      ctx.arc(nx * 512, ny * 512, 29, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (labelMode === 'arrow') {
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+    ctx.beginPath();
+    ctx.arc(256, 256, 126, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = 8;
+    ctx.strokeStyle = '#2D1B0E';
+    ctx.stroke();
+
+    ctx.fillStyle = '#2D1B0E';
+    ctx.beginPath();
+    ctx.moveTo(256, 148);
+    ctx.lineTo(340, 246);
+    ctx.lineTo(292, 246);
+    ctx.lineTo(292, 356);
+    ctx.lineTo(220, 356);
+    ctx.lineTo(220, 246);
+    ctx.lineTo(172, 246);
+    ctx.closePath();
+    ctx.fill();
+  } else if (labelMode !== 'none') {
+    const labelText = labelMode === 'number' ? face.number : face.label;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+    ctx.beginPath();
+    ctx.arc(256, 256, 100, 0, Math.PI * 2);
     ctx.fill();
     ctx.lineWidth = 7;
     ctx.strokeStyle = '#2D1B0E';
     ctx.stroke();
 
     ctx.fillStyle = '#2D1B0E';
-    ctx.font = labelMode === 'number'
-      ? '900 108px "Nunito", "Segoe UI", system-ui, sans-serif'
-      : '900 62px "Nunito", "Segoe UI", system-ui, sans-serif';
+    ctx.font =
+      labelMode === 'number'
+        ? '900 108px "Nunito", "Segoe UI", system-ui, sans-serif'
+        : '900 62px "Nunito", "Segoe UI", system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(labelText, 256, 260);
@@ -56,9 +101,10 @@ export class CubeNetScene {
     this.callbacks = callbacks;
 
     this.netId = NET_PRESETS[0].id;
-    this.foldProgress = 1; // Starts closed so student sees 3 faces at once
+    this.foldProgress = 1;
     this.sequential = false;
-    this.labelMode = 'name'; // 'name' | 'number' | 'none'
+    this.labelMode = 'name'; // 'name' | 'number' | 'dice' | 'arrow' | 'none'
+    this.transparentMode = false;
     this.selectedFaceId = null;
     this.highlightOpposite = false;
 
@@ -112,6 +158,7 @@ export class CubeNetScene {
 
     this.controls.addEventListener('start', () => {
       this.cameraAnim = null;
+      this.callbacks.onCameraManualOrbit?.();
     });
 
     this.tileGeo = new THREE.BoxGeometry(0.985, 0.044, 0.985);
@@ -179,24 +226,31 @@ export class CubeNetScene {
     const tex = createFaceTexture(face, this.labelMode);
     this.textures.push(tex);
 
+    const opacity = this.transparentMode ? 0.48 : 1;
     const sideMat = new THREE.MeshStandardMaterial({
       color: new THREE.Color(face.color),
       roughness: 0.4,
       metalness: 0.05,
+      transparent: this.transparentMode,
+      opacity,
+      depthWrite: !this.transparentMode,
     });
     const faceMat = new THREE.MeshStandardMaterial({
       map: tex,
       roughness: 0.36,
       metalness: 0.04,
+      transparent: this.transparentMode,
+      opacity,
+      depthWrite: !this.transparentMode,
     });
     this.materials.push(sideMat, faceMat);
 
-    // Box faces: +X, -X, +Y (top), -Y (bottom), +Z, -Z
+    // Only +Y (index 2) gets labeled faceMat; inner -Y (index 3) uses solid sideMat so text never mirrors
     const mesh = new THREE.Mesh(this.tileGeo, [
       sideMat,
       sideMat,
       faceMat,
-      faceMat,
+      sideMat,
       sideMat,
       sideMat,
     ]);
@@ -253,9 +307,10 @@ export class CubeNetScene {
   }
 
   _applySelectionHighlight() {
-    const oppId = this.selectedFaceId && this.highlightOpposite
-      ? FACES[this.selectedFaceId].oppositeId
-      : null;
+    const oppId =
+      this.selectedFaceId && this.highlightOpposite
+        ? FACES[this.selectedFaceId].oppositeId
+        : null;
 
     for (const [faceId, mesh] of this.faceMeshes.entries()) {
       const isSelected = faceId === this.selectedFaceId;
@@ -266,7 +321,7 @@ export class CubeNetScene {
         mat.emissiveIntensity = 0.28;
       } else if (isOpposite) {
         mat.emissive.set('#FACC15');
-        mat.emissiveIntensity = 0.38;
+        mat.emissiveIntensity = 0.42;
       } else {
         mat.emissive.set('#000000');
         mat.emissiveIntensity = 0;
@@ -322,11 +377,20 @@ export class CubeNetScene {
     this.callbacks.onFaceSelect?.(faceId, false);
   }
 
-  revealOpposite() {
-    if (!this.selectedFaceId) return;
-    this.highlightOpposite = !this.highlightOpposite;
+  setHighlightOpposite(show) {
+    this.highlightOpposite = Boolean(show);
     this._applySelectionHighlight();
     this.callbacks.onFaceSelect?.(this.selectedFaceId, this.highlightOpposite);
+  }
+
+  setTransparent(enabled) {
+    this.transparentMode = Boolean(enabled);
+    for (const mat of this.materials) {
+      mat.transparent = this.transparentMode;
+      mat.opacity = this.transparentMode ? 0.48 : 1;
+      mat.depthWrite = !this.transparentMode;
+      mat.needsUpdate = true;
+    }
   }
 
   setNet(netId) {

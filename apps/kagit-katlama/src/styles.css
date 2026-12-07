@@ -26,25 +26,25 @@ body {
 }
 
 .app-shell {
-  width: min(1220px, 100%);
+  width: min(1240px, 100%);
   margin: 0 auto;
-  padding: 14px 18px 28px;
+  padding: 12px 18px 28px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
 .top-bar {
   background: rgba(255, 255, 255, 0.94);
   border: 3px solid var(--ink);
   border-radius: 22px;
-  padding: 10px 14px;
+  padding: 9px 14px;
   box-shadow: 0 5px 0 #E6C79C;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
 }
 
 .top-group {
@@ -56,7 +56,7 @@ body {
 
 .brand-title {
   font-weight: 900;
-  font-size: 18px;
+  font-size: 17.5px;
 }
 
 .step-badge {
@@ -65,16 +65,16 @@ body {
   border: 2px solid var(--ink);
   border-radius: 999px;
   padding: 4px 12px;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 900;
 }
 
 .btn-pill {
   border: 2.5px solid var(--ink);
   border-radius: 999px;
-  padding: 8px 14px;
+  padding: 7px 14px;
   font-family: inherit;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 900;
   color: var(--ink);
   background: #FFFFFF;
@@ -113,12 +113,8 @@ body {
   background: linear-gradient(180deg, #2EE678 0%, #22C55E 100%);
   color: #0B2E16;
   box-shadow: 0 5px 0 #15803D;
-  padding: 12px 24px;
-  font-size: 16px;
-}
-
-.btn-green:hover:not(:disabled) {
-  background: linear-gradient(180deg, #4ADE80 0%, #22C55E 100%);
+  padding: 11px 22px;
+  font-size: 15px;
 }
 
 .btn-coral {
@@ -129,8 +125,8 @@ body {
 
 .workspace {
   display: grid;
-  grid-template-columns: 1fr 350px;
-  gap: 18px;
+  grid-template-columns: 1fr 355px;
+  gap: 16px;
   align-items: start;
 }
 
@@ -138,16 +134,24 @@ body {
   background: #FFFFFF;
   border: 3px solid var(--ink);
   border-radius: 26px;
-  padding: 18px;
+  padding: 16px;
   box-shadow: 0 8px 0 #D9B382;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
+}
+
+.mode-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 }
 
 .stage-hint {
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 800;
   color: var(--ink-muted);
   background: #FFF8E7;
@@ -158,43 +162,55 @@ body {
 }
 
 .paper-canvas {
-  width: min(440px, 82vw);
-  height: min(440px, 82vw);
+  width: min(460px, 84vw);
+  height: min(460px, 84vw);
   border-radius: 20px;
   border: 3px solid var(--ink);
-  cursor: crosshair;
+  cursor: grab;
   touch-action: none;
   display: block;
+}
+
+.paper-canvas.cut-mode {
+  cursor: crosshair;
 }
 
 .paper-canvas.unfolded {
   cursor: default;
 }
 
+.unfold-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
 .side-panel {
   background: #FFFBF2;
   border: 3px solid var(--ink);
   border-radius: 24px;
-  padding: 16px;
+  padding: 14px;
   box-shadow: 0 7px 0 #D9B382;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .panel-block {
   background: #FFFFFF;
   border: 2px solid var(--ink);
   border-radius: 18px;
-  padding: 12px;
+  padding: 11px;
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 8px;
 }
 
 .panel-title {
   margin: 0;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 900;
   color: var(--ink);
 }
@@ -202,13 +218,27 @@ body {
 .btn-grid-2 {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
+  gap: 7px;
 }
 
 .btn-row {
   display: flex;
   flex-wrap: wrap;
   gap: 7px;
+}
+
+.paper-swatch {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2.5px solid var(--ink);
+  cursor: pointer;
+  padding: 0;
+}
+
+.paper-swatch.active {
+  transform: scale(1.14);
+  box-shadow: 0 0 0 3px #FFFFFF, 0 0 0 5px var(--ink);
 }
 
 .prev-step-wrap {
@@ -218,8 +248,8 @@ body {
 }
 
 .prev-canvas {
-  width: 96px;
-  height: 96px;
+  width: 92px;
+  height: 92px;
   border-radius: 12px;
   border: 2.5px solid var(--ink);
   flex-shrink: 0;
@@ -227,7 +257,7 @@ body {
 }
 
 .prev-label {
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 800;
   color: var(--ink-muted);
   line-height: 1.4;

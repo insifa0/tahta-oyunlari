@@ -8,6 +8,9 @@ export const PAINT_COLORS = [
   { hex: '#2D1B0E', name: 'Koyu' },
 ];
 
+export const QUICK_ANGLES = [15, 30, 45, 60, 90, 120, 180];
+export const MAX_STEPS = 5;
+
 export const PRESET_PATTERNS = [
   {
     id: 'l_shape',
@@ -99,4 +102,22 @@ export function rotateGridCCW(grid) {
 
 export function normalizeAngle(deg) {
   return ((deg % 360) + 360) % 360;
+}
+
+/**
+ * Appends a rotation delta step to a rotation chain, capped at MAX_STEPS (5).
+ */
+export function appendRotationStep(steps, deltaDeg) {
+  if (steps.length >= MAX_STEPS) return steps;
+  const prevTotal = steps.length > 0 ? steps[steps.length - 1].cumulativeAngle : 0;
+  const cumulativeAngle = prevTotal + deltaDeg;
+  return [
+    ...steps,
+    {
+      stepIndex: steps.length + 1,
+      deltaDeg,
+      cumulativeAngle,
+      normalizedAngle: normalizeAngle(cumulativeAngle),
+    },
+  ];
 }

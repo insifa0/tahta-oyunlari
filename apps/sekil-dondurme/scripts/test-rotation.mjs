@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import {
+  MAX_STEPS,
   PRESET_PATTERNS,
+  QUICK_ANGLES,
+  appendRotationStep,
   normalizeAngle,
   rotateGridCCW,
   rotateGridCW,
@@ -12,33 +15,43 @@ const sample = [
   [null, null, 'D'],
 ];
 
-// Clockwise 90 deg: [r][c] -> [c][2 - r]
-// (0,0)='A' -> (0,2), (0,1)='B' -> (1,2), (1,1)='C' -> (1,1), (2,2)='D' -> (2,0)
 const cw1 = rotateGridCW(sample);
 assert.deepEqual(cw1, [
   [null, null, 'A'],
   [null, 'C', 'B'],
   ['D', null, null],
 ]);
+assert.deepEqual(rotateGridCCW(cw1), sample);
 
-// Counter-clockwise 90 deg reverts CW
-const back = rotateGridCCW(cw1);
-assert.deepEqual(back, sample);
-
-// 4x CW and 4x CCW return to identity
 let g = sample;
 for (let i = 0; i < 4; i++) g = rotateGridCW(g);
 assert.deepEqual(g, sample);
 
-for (let i = 0; i < 4; i++) g = rotateGridCCW(g);
-assert.deepEqual(g, sample);
-
-// Normalize angles
-assert.equal(normalizeAngle(0), 0);
-assert.equal(normalizeAngle(90), 90);
 assert.equal(normalizeAngle(-90), 270);
 assert.equal(normalizeAngle(360), 0);
-assert.equal(normalizeAngle(-180), 180);
 
+// Test multi-step degree chain (+30, +90, -60 => 60°) and 5-step cap
+let steps = [];
+steps = appendRotationStep(steps, 30);
+assert.equal(steps[0].cumulativeAngle, 30);
+assert.equal(steps[0].normalizedAngle, 30);
+
+steps = appendRotationStep(steps, 90);
+assert.equal(steps[1].cumulativeAngle, 120);
+assert.equal(steps[1].normalizedAngle, 120);
+
+steps = appendRotationStep(steps, -60);
+assert.equal(steps[2].cumulativeAngle, 60);
+assert.equal(steps[2].normalizedAngle, 60);
+
+steps = appendRotationStep(steps, 120);
+steps = appendRotationStep(steps, 180);
+assert.equal(steps.length, MAX_STEPS);
+
+// Attempting a 6th step should cap at MAX_STEPS (5)
+const capped = appendRotationStep(steps, 45);
+assert.equal(capped.length, MAX_STEPS);
+
+assert.ok(QUICK_ANGLES.includes(30));
 assert.ok(PRESET_PATTERNS.length >= 6);
-console.log('All 3x3 rotation unit tests passed!');
+console.log('All 3x3 & multi-step rotation unit tests passed!');

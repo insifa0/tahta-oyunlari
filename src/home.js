@@ -19,6 +19,7 @@ function initHome() {
 
   let searchQuery = '';
   let activeCategory = 'Tümü';
+  let activeGrade = 'Tüm Sınıflar';
 
   const shell = el('div', 'portal-shell');
 
@@ -60,6 +61,9 @@ function initHome() {
       document.exitFullscreen?.().catch(() => {});
     }
   });
+  document.addEventListener('fullscreenchange', () => {
+    fullscreenBtn.textContent = document.fullscreenElement ? 'Tam Ekrandan Çık' : 'Tam Ekran';
+  });
   navActions.appendChild(countBadge);
   navActions.appendChild(fullscreenBtn);
 
@@ -80,7 +84,7 @@ function initHome() {
     el(
       'p',
       'hero-desc',
-      'Sınıfta, tablette veya bilgisayarda dokunarak oyna. Yeni eklediğin tüm oyun ve 3B atölyeler burada otomatik olarak yer alır.'
+      'Sınıfta akıllı tahtada, tablette veya bilgisayarda dokunarak keşfet, oynayarak öğren!'
     )
   );
   hero.appendChild(heroCopy);
@@ -115,15 +119,33 @@ function initHome() {
     chip.type = 'button';
     chip.addEventListener('click', () => {
       activeCategory = cat;
-      updateCategoryButtons();
+      updateFilterButtons();
       renderCards();
     });
     chipsWrap.appendChild(chip);
     chipButtons.set(cat, chip);
   }
 
+  const gradeChipsWrap = el('div', 'category-chips');
+  const gradeButtons = new Map();
+  for (const grade of ['Tüm Sınıflar', 'İlkokul', 'Ortaokul']) {
+    const gChip = el('button', 'cat-chip grade-chip', grade);
+    gChip.type = 'button';
+    gChip.addEventListener('click', () => {
+      activeGrade = grade;
+      updateFilterButtons();
+      renderCards();
+    });
+    gradeChipsWrap.appendChild(gChip);
+    gradeButtons.set(grade, gChip);
+  }
+
+  const filterGroups = el('div', 'filter-groups');
+  filterGroups.appendChild(chipsWrap);
+  filterGroups.appendChild(gradeChipsWrap);
+
   filterBar.appendChild(searchWrap);
-  filterBar.appendChild(chipsWrap);
+  filterBar.appendChild(filterGroups);
   main.appendChild(filterBar);
 
   // Cards Grid
@@ -142,7 +164,8 @@ function initHome() {
     searchQuery = '';
     searchInput.value = '';
     activeCategory = 'Tümü';
-    updateCategoryButtons();
+    activeGrade = 'Tüm Sınıflar';
+    updateFilterButtons();
     renderCards();
   });
   emptyState.appendChild(resetBtn);
@@ -160,14 +183,32 @@ function initHome() {
   shell.appendChild(footer);
   root.appendChild(shell);
 
-  function updateCategoryButtons() {
+  function updateFilterButtons() {
     for (const [cat, btn] of chipButtons.entries()) {
       btn.classList.toggle('active', cat === activeCategory);
     }
+    for (const [grade, btn] of gradeButtons.entries()) {
+      btn.classList.toggle('active', grade === activeGrade);
+    }
+  }
+
+  function matchesGrade(app) {
+    if (activeGrade === 'Tüm Sınıflar') return true;
+    const gradesStr = (app.grades || []).join(' ').toLocaleLowerCase('tr');
+    if (activeGrade === 'İlkokul') {
+      return gradesStr.includes('ilkokul') || /[1-4]\./.test(gradesStr);
+    }
+    if (activeGrade === 'Ortaokul') {
+      return gradesStr.includes('ortaokul') || /[5-8]/.test(gradesStr);
+    }
+    return true;
   }
 
   function matchesApp(app) {
     if (activeCategory !== 'Tümü' && app.category !== activeCategory) {
+      return false;
+    }
+    if (!matchesGrade(app)) {
       return false;
     }
     if (!searchQuery) return true;
@@ -246,7 +287,7 @@ function initHome() {
     }
   }
 
-  updateCategoryButtons();
+  updateFilterButtons();
   renderCards();
 }
 

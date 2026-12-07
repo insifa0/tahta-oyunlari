@@ -1,10 +1,10 @@
 export const FACES = {
-  bottom: { id: 'bottom', label: 'ALT', number: '1', color: '#06B6D4', textColor: '#083344', oppositeId: 'top' },
-  front: { id: 'front', label: 'ÖN', number: '2', color: '#FF3B5C', textColor: '#FFFFFF', oppositeId: 'back' },
-  right: { id: 'right', label: 'SAĞ', number: '3', color: '#22C55E', textColor: '#052E16', oppositeId: 'left' },
-  back: { id: 'back', label: 'ARKA', number: '4', color: '#8B5CF6', textColor: '#FFFFFF', oppositeId: 'front' },
-  left: { id: 'left', label: 'SOL', number: '5', color: '#F59E0B', textColor: '#2D1B0E', oppositeId: 'right' },
-  top: { id: 'top', label: 'ÜST', number: '6', color: '#FACC15', textColor: '#2D1B0E', oppositeId: 'bottom' },
+  bottom: { id: 'bottom', label: 'ALT', number: '1', dice: 1, color: '#06B6D4', oppositeId: 'top' },
+  front: { id: 'front', label: 'ÖN', number: '2', dice: 2, color: '#FF3B5C', oppositeId: 'back' },
+  right: { id: 'right', label: 'SAĞ', number: '3', dice: 3, color: '#22C55E', oppositeId: 'left' },
+  back: { id: 'back', label: 'ARKA', number: '4', dice: 5, color: '#8B5CF6', oppositeId: 'front' },
+  left: { id: 'left', label: 'SOL', number: '5', dice: 4, color: '#F59E0B', oppositeId: 'right' },
+  top: { id: 'top', label: 'ÜST', number: '6', dice: 6, color: '#FACC15', oppositeId: 'bottom' },
 };
 
 export const EDGE_CONFIG = {
@@ -15,18 +15,15 @@ export const EDGE_CONFIG = {
 };
 
 export const NET_PRESETS = [
+  // 1-4-1 Nets (6)
   {
     id: 'cross',
-    name: 'Haç (+) Açılımı',
+    name: '1. Haç (+) (1-4-1)',
+    valid: true,
     root: {
       faceId: 'bottom',
       children: [
-        {
-          faceId: 'front',
-          edge: 'S',
-          stepOrder: 1,
-          children: [{ faceId: 'top', edge: 'S', stepOrder: 5, children: [] }],
-        },
+        { faceId: 'front', edge: 'S', stepOrder: 1, children: [{ faceId: 'top', edge: 'S', stepOrder: 5, children: [] }] },
         { faceId: 'back', edge: 'N', stepOrder: 2, children: [] },
         { faceId: 'right', edge: 'E', stepOrder: 3, children: [] },
         { faceId: 'left', edge: 'W', stepOrder: 4, children: [] },
@@ -35,7 +32,119 @@ export const NET_PRESETS = [
   },
   {
     id: 't_shape',
-    name: 'T-Şekli Açılımı',
+    name: '2. T-Şekli (1-4-1)',
+    valid: true,
+    root: {
+      faceId: 'bottom',
+      children: [
+        { faceId: 'front', edge: 'S', stepOrder: 1, children: [{ faceId: 'top', edge: 'S', stepOrder: 5, children: [] }] },
+        {
+          faceId: 'back',
+          edge: 'N',
+          stepOrder: 2,
+          children: [
+            { faceId: 'right', edge: 'E', stepOrder: 3, children: [] },
+            { faceId: 'left', edge: 'W', stepOrder: 4, children: [] },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    id: 'net_141_c',
+    name: '3. Kayık Haç (1-4-1)',
+    valid: true,
+    root: {
+      faceId: 'bottom',
+      children: [
+        { faceId: 'front', edge: 'S', stepOrder: 1, children: [{ faceId: 'top', edge: 'S', stepOrder: 5, children: [] }] },
+        { faceId: 'back', edge: 'N', stepOrder: 2, children: [{ faceId: 'left', edge: 'W', stepOrder: 4, children: [] }] },
+        { faceId: 'right', edge: 'E', stepOrder: 3, children: [] },
+      ],
+    },
+  },
+  {
+    id: 'net_141_d',
+    name: '4. Uzun P (1-4-1)',
+    valid: true,
+    root: {
+      faceId: 'bottom',
+      children: [
+        {
+          faceId: 'front',
+          edge: 'S',
+          stepOrder: 1,
+          children: [
+            { faceId: 'right', edge: 'E', stepOrder: 3, children: [] },
+            { faceId: 'top', edge: 'S', stepOrder: 5, children: [] },
+          ],
+        },
+        { faceId: 'back', edge: 'N', stepOrder: 2, children: [{ faceId: 'left', edge: 'W', stepOrder: 4, children: [] }] },
+      ],
+    },
+  },
+  {
+    id: 'net_141_e',
+    name: '5. Uzun Z (1-4-1)',
+    valid: true,
+    root: {
+      faceId: 'bottom',
+      children: [
+        {
+          faceId: 'front',
+          edge: 'S',
+          stepOrder: 1,
+          children: [
+            { faceId: 'top', edge: 'S', stepOrder: 4, children: [{ faceId: 'right', edge: 'E', stepOrder: 5, children: [] }] },
+          ],
+        },
+        { faceId: 'back', edge: 'N', stepOrder: 2, children: [{ faceId: 'left', edge: 'W', stepOrder: 3, children: [] }] },
+      ],
+    },
+  },
+  {
+    id: 'net_141_f',
+    name: '6. İleri T (1-4-1)',
+    valid: true,
+    root: {
+      faceId: 'bottom',
+      children: [
+        {
+          faceId: 'front',
+          edge: 'S',
+          stepOrder: 1,
+          children: [
+            { faceId: 'right', edge: 'E', stepOrder: 3, children: [] },
+            { faceId: 'top', edge: 'S', stepOrder: 5, children: [] },
+          ],
+        },
+        { faceId: 'back', edge: 'N', stepOrder: 2, children: [] },
+        { faceId: 'left', edge: 'W', stepOrder: 4, children: [] },
+      ],
+    },
+  },
+  // 2-3-1 Nets (3)
+  {
+    id: 'net_231_a',
+    name: '7. Basamaklı (2-3-1)',
+    valid: true,
+    root: {
+      faceId: 'bottom',
+      children: [
+        { faceId: 'front', edge: 'S', stepOrder: 1, children: [{ faceId: 'left', edge: 'W', stepOrder: 3, children: [] }] },
+        {
+          faceId: 'back',
+          edge: 'N',
+          stepOrder: 2,
+          children: [{ faceId: 'right', edge: 'E', stepOrder: 4, children: [{ faceId: 'top', edge: 'N', stepOrder: 5, children: [] }] }],
+        },
+      ],
+    },
+  },
+  {
+    id: 'net_231_b',
+    name: '8. Köşeli (2-3-1)',
+    valid: true,
     root: {
       faceId: 'bottom',
       children: [
@@ -44,64 +153,113 @@ export const NET_PRESETS = [
           faceId: 'back',
           edge: 'N',
           stepOrder: 2,
-          children: [{ faceId: 'top', edge: 'N', stepOrder: 5, children: [] }],
-        },
-        { faceId: 'right', edge: 'E', stepOrder: 3, children: [] },
-        { faceId: 'left', edge: 'W', stepOrder: 4, children: [] },
-      ],
-    },
-  },
-  {
-    id: 'stairs',
-    name: 'Merdiven Açılımı',
-    root: {
-      faceId: 'bottom',
-      children: [
-        {
-          faceId: 'front',
-          edge: 'S',
-          stepOrder: 1,
-          children: [{ faceId: 'left', edge: 'W', stepOrder: 3, children: [] }],
-        },
-        {
-          faceId: 'right',
-          edge: 'E',
-          stepOrder: 2,
           children: [
-            {
-              faceId: 'back',
-              edge: 'N',
-              stepOrder: 4,
-              children: [{ faceId: 'top', edge: 'E', stepOrder: 5, children: [] }],
-            },
+            { faceId: 'left', edge: 'W', stepOrder: 3, children: [] },
+            { faceId: 'right', edge: 'E', stepOrder: 4, children: [{ faceId: 'top', edge: 'N', stepOrder: 5, children: [] }] },
           ],
         },
       ],
     },
   },
   {
-    id: 'z_shape',
-    name: 'Z-Şekli Açılımı',
+    id: 'net_231_c',
+    name: '9. Çengel (2-3-1)',
+    valid: true,
     root: {
       faceId: 'bottom',
       children: [
-        {
-          faceId: 'front',
-          edge: 'S',
-          stepOrder: 1,
-          children: [{ faceId: 'left', edge: 'W', stepOrder: 3, children: [] }],
-        },
+        { faceId: 'front', edge: 'S', stepOrder: 1, children: [] },
+        { faceId: 'left', edge: 'W', stepOrder: 2, children: [] },
         {
           faceId: 'back',
           edge: 'N',
+          stepOrder: 3,
+          children: [{ faceId: 'right', edge: 'E', stepOrder: 4, children: [{ faceId: 'top', edge: 'N', stepOrder: 5, children: [] }] }],
+        },
+      ],
+    },
+  },
+  // 2-2-2 Net (1)
+  {
+    id: 'stairs',
+    name: '10. Merdiven (2-2-2)',
+    valid: true,
+    root: {
+      faceId: 'bottom',
+      children: [
+        { faceId: 'front', edge: 'S', stepOrder: 1, children: [{ faceId: 'left', edge: 'W', stepOrder: 3, children: [] }] },
+        {
+          faceId: 'right',
+          edge: 'E',
+          stepOrder: 2,
+          children: [{ faceId: 'back', edge: 'N', stepOrder: 4, children: [{ faceId: 'top', edge: 'E', stepOrder: 5, children: [] }] }],
+        },
+      ],
+    },
+  },
+  // 3-3 Net (1)
+  {
+    id: 'net_33',
+    name: '11. İkili Sıra (3-3)',
+    valid: true,
+    root: {
+      faceId: 'bottom',
+      children: [
+        { faceId: 'back', edge: 'N', stepOrder: 1, children: [] },
+        {
+          faceId: 'front',
+          edge: 'S',
           stepOrder: 2,
           children: [
             {
               faceId: 'right',
               edge: 'E',
-              stepOrder: 4,
-              children: [{ faceId: 'top', edge: 'N', stepOrder: 5, children: [] }],
+              stepOrder: 3,
+              children: [
+                {
+                  faceId: 'top',
+                  edge: 'S',
+                  stepOrder: 4,
+                  children: [{ faceId: 'left', edge: 'S', stepOrder: 5, children: [] }],
+                },
+              ],
             },
+          ],
+        },
+      ],
+    },
+  },
+  // 2 Invalid "Tuzak" Nets
+  {
+    id: 'invalid_u',
+    name: 'Tuzak 1: U-Çakışma (Küp Olmaz)',
+    valid: false,
+    root: {
+      faceId: 'bottom',
+      children: [
+        { faceId: 'front', edge: 'S', stepOrder: 1, children: [{ faceId: 'top', edge: 'E', stepOrder: 5, children: [] }] },
+        { faceId: 'back', edge: 'N', stepOrder: 2, children: [] },
+        { faceId: 'right', edge: 'E', stepOrder: 3, children: [] },
+        { faceId: 'left', edge: 'W', stepOrder: 4, children: [] },
+      ],
+    },
+  },
+  {
+    id: 'invalid_2x3',
+    name: 'Tuzak 2: 2×3 Blok (Küp Olmaz)',
+    valid: false,
+    root: {
+      faceId: 'bottom',
+      children: [
+        { faceId: 'front', edge: 'S', stepOrder: 1, children: [] },
+        { faceId: 'back', edge: 'N', stepOrder: 2, children: [] },
+        {
+          faceId: 'right',
+          edge: 'E',
+          stepOrder: 3,
+          children: [
+            { faceId: 'top', edge: 'N', stepOrder: 4, children: [] },
+            { faceId: 'left', edge: 'S', stepOrder: 5, children: [] },
           ],
         },
       ],
@@ -159,9 +317,6 @@ function composeTransform(parentOrigin, parentBasis, edge, angle) {
   return { origin: nextOrigin, basis: nextBasis };
 }
 
-/**
- * Computes world center coordinates for all 6 faces of a net at a given fold progress [0..1].
- */
 export function computeFaceCenters(netId, foldProgress, sequential = false) {
   const preset = NET_PRESETS.find((n) => n.id === netId);
   if (!preset) throw new Error(`Unknown netId: ${netId}`);

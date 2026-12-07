@@ -132,6 +132,9 @@ export class CubeUI {
     this.fullscreenBtn = el('button', 'btn-pill btn-icon', 'Tam Ekran');
     this.fullscreenBtn.type = 'button';
     this.fullscreenBtn.addEventListener('click', () => this._toggleFullscreen());
+    document.addEventListener('fullscreenchange', () => {
+      this.fullscreenBtn.textContent = document.fullscreenElement ? 'Tam Ekrandan Çık' : 'Tam Ekran';
+    });
     topRight.appendChild(this.fullscreenBtn);
 
     topBar.appendChild(topLeft);

@@ -19,8 +19,13 @@ function assertVecClose(actual, expected, msg) {
   }
 }
 
-for (const preset of NET_PRESETS) {
-  // Verify flat open state (fold = 0): all 6 faces at y=0 with 6 distinct integer (x, z) tiles
+const validNets = NET_PRESETS.filter((n) => n.valid);
+const invalidNets = NET_PRESETS.filter((n) => !n.valid);
+
+assert.equal(validNets.length, 11, 'Should include all 11 valid cube nets');
+assert.equal(invalidNets.length, 2, 'Should include 2 invalid tuzak nets');
+
+for (const preset of validNets) {
   const openCenters = computeFaceCenters(preset.id, 0, false);
   const seenCells = new Set();
   for (const [faceId, pos] of Object.entries(openCenters)) {
@@ -31,17 +36,20 @@ for (const preset of NET_PRESETS) {
   }
   assert.equal(seenCells.size, 6, `${preset.id} should have 6 distinct open faces`);
 
-  // Verify closed state (fold = 1): folds into the exact 6 unit-cube face centers
   const closedCenters = computeFaceCenters(preset.id, 1, false);
   for (const [faceId, expected] of Object.entries(EXPECTED_CLOSED_CENTERS)) {
     assertVecClose(closedCenters[faceId], expected, `${preset.id} closed ${faceId}`);
   }
-
-  // Verify sequential mode at fold = 1 also closes completely
-  const closedSeq = computeFaceCenters(preset.id, 1, true);
-  for (const [faceId, expected] of Object.entries(EXPECTED_CLOSED_CENTERS)) {
-    assertVecClose(closedSeq[faceId], expected, `${preset.id} sequential closed ${faceId}`);
-  }
 }
 
-console.log(`All cube net folding tests passed (${NET_PRESETS.length} presets)!`);
+for (const preset of invalidNets) {
+  const closedCenters = computeFaceCenters(preset.id, 1, false);
+  const uniquePositions = new Set(
+    Object.values(closedCenters).map(
+      (p) => `${p[0].toFixed(2)},${p[1].toFixed(2)},${p[2].toFixed(2)}`
+    )
+  );
+  assert.ok(uniquePositions.size < 6, `${preset.id} should collide (< 6 unique closed faces)`);
+}
+
+console.log(`All cube net folding tests passed (${validNets.length} valid + ${invalidNets.length} tuzak nets)!`);

@@ -307,11 +307,24 @@ body {
   pointer-events: none;
 }
 
+.filter-groups {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 .category-chips {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+}
+
+.grade-chip.active {
+  background: #4ADE80;
+  color: #0B2E16;
+  box-shadow: 0 3px 0 #15803D;
 }
 
 .cat-chip {

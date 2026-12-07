@@ -1,6 +1,7 @@
 import './styles.css';
 import { FACES, NET_PRESETS } from './nets.js';
 import { CubeNetScene } from './scene.js';
+import { isMuted, playClick, playError, playFold, playSuccess, setMuted } from '../../../src/shared/sound.js';
 
 function el(tag, className, textContent) {
   const node = document.createElement(tag);
@@ -42,6 +43,8 @@ function init() {
   for (const [val, txt] of [
     ['name', 'Yüzey Adı'],
     ['number', 'Sayı (1–6)'],
+    ['dice', 'Zar Noktaları'],
+    ['arrow', 'Yönlü Ok'],
     ['none', 'Sadece Renk'],
   ]) {
     const opt = el('option', null, txt);
@@ -56,20 +59,34 @@ function init() {
   threeFaceCamBtn.type = 'button';
   const topCamBtn = el('button', 'btn-pill', 'Üstten Bak');
   topCamBtn.type = 'button';
+  const xrayBtn = el('button', 'btn-pill', 'Şeffaf (X-Ray)');
+  xrayBtn.type = 'button';
+  const soundBtn = el('button', 'btn-pill active', 'Ses Açık');
+  soundBtn.type = 'button';
   const fsBtn = el('button', 'btn-pill', 'Tam Ekran');
   fsBtn.type = 'button';
 
   topRight.appendChild(threeFaceCamBtn);
   topRight.appendChild(topCamBtn);
+  topRight.appendChild(xrayBtn);
+  topRight.appendChild(soundBtn);
   topRight.appendChild(fsBtn);
 
   topBar.appendChild(topLeft);
   topBar.appendChild(topRight);
   shell.appendChild(topBar);
 
-  // Face Selection / Opposite Face Info Card
+  // Invalid "Tuzak" Net Warning Banner
+  const trapBanner = el(
+    'div',
+    'trap-banner hidden',
+    'Dikkat! Bu açılım katlandığında yüzler çakışır — küp oluşturmaz!'
+  );
+  shell.appendChild(trapBanner);
+
+  // Face Selection & Opposite Guess Game Card
   const faceCard = el('div', 'face-card');
-  const faceCardTitle = el('div', 'face-card-title', 'Yüzeye Dokun & Karşısını Bul');
+  const faceCardTitle = el('div', 'face-card-title', 'Karşı Yüz Tahmin Oyunu');
   const faceInfo = el('div', 'face-pill-row');
   const faceSwatch = el('div', 'face-swatch');
   faceSwatch.style.backgroundColor = '#FACC15';
@@ -77,12 +94,18 @@ function init() {
   faceInfo.appendChild(faceSwatch);
   faceInfo.appendChild(faceName);
 
+  const guessPrompt = el('div', 'face-card-title hidden', 'Karşısındaki renk hangisi?');
+  const guessChoices = el('div', 'guess-choices hidden');
+  const guessFeedback = el('div', 'guess-feedback hidden');
   const oppositeBtn = el('button', 'btn-pill', 'Karşı Yüzü Göster');
   oppositeBtn.type = 'button';
   oppositeBtn.disabled = true;
 
   faceCard.appendChild(faceCardTitle);
   faceCard.appendChild(faceInfo);
+  faceCard.appendChild(guessPrompt);
+  faceCard.appendChild(guessChoices);
+  faceCard.appendChild(guessFeedback);
   faceCard.appendChild(oppositeBtn);
   shell.appendChild(faceCard);
 
@@ -138,24 +161,60 @@ function init() {
 
   root.appendChild(shell);
 
-  let animTarget = null;
   let animRaf = null;
   let sequential = false;
+  let xrayActive = false;
 
   const scene = new CubeNetScene(canvasMount, {
+    onCameraManualOrbit() {
+      threeFaceCamBtn.classList.remove('active');
+      topCamBtn.classList.remove('active');
+    },
     onFaceSelect(faceId, oppShown) {
+      guessFeedback.classList.add('hidden');
+      guessChoices.innerHTML = '';
+
       if (!faceId) {
         faceSwatch.style.backgroundColor = '#FEF08A';
         faceName.textContent = 'Bir yüzeye tıklayın';
+        guessPrompt.classList.add('hidden');
+        guessChoices.classList.add('hidden');
         oppositeBtn.disabled = true;
         oppositeBtn.classList.remove('active');
         oppositeBtn.textContent = 'Karşı Yüzü Göster';
         return;
       }
+
       const f = FACES[faceId];
       const opp = FACES[f.oppositeId];
       faceSwatch.style.backgroundColor = f.color;
       faceName.textContent = oppShown ? `${f.label} ↔ ${opp.label}` : `${f.label} (${f.number})`;
+
+      guessPrompt.classList.remove('hidden');
+      guessChoices.classList.remove('hidden');
+
+      for (const candidate of Object.values(FACES)) {
+        if (candidate.id === faceId) continue;
+        const sw = el('button', 'guess-swatch');
+        sw.type = 'button';
+        sw.style.backgroundColor = candidate.color;
+        sw.title = candidate.label;
+        sw.addEventListener('click', () => {
+          guessFeedback.classList.remove('hidden', 'ok', 'err');
+          if (candidate.id === f.oppositeId) {
+            guessFeedback.classList.add('ok');
+            guessFeedback.textContent = `Harika! Karşısı ${opp.label} yüzeyi!`;
+            scene.setHighlightOpposite(true);
+            playSuccess();
+          } else {
+            guessFeedback.classList.add('err');
+            guessFeedback.textContent = `Bu ${candidate.label}. Tekrar deneyin!`;
+            playError();
+          }
+        });
+        guessChoices.appendChild(sw);
+      }
+
       oppositeBtn.disabled = false;
       oppositeBtn.classList.toggle('active', oppShown);
       oppositeBtn.textContent = oppShown ? 'Karşı Yüz Gizle' : 'Karşı Yüzü Göster';
@@ -176,7 +235,7 @@ function init() {
 
   function animateFoldTo(target) {
     if (animRaf) cancelAnimationFrame(animRaf);
-    animTarget = Math.max(0, Math.min(1, target));
+    const animTarget = Math.max(0, Math.min(1, target));
     const startVal = scene.foldProgress;
     const startTime = performance.now();
     const duration = Math.max(260, Math.abs(animTarget - startVal) * 1400);
@@ -191,7 +250,6 @@ function init() {
         animRaf = requestAnimationFrame(step);
       } else {
         animRaf = null;
-        animTarget = null;
       }
     };
     animRaf = requestAnimationFrame(step);
@@ -209,17 +267,25 @@ function init() {
 
   playBtn.addEventListener('click', () => {
     const target = scene.foldProgress > 0.5 ? 0 : 1;
+    playFold();
     animateFoldTo(target);
   });
 
-  openBtn.addEventListener('click', () => animateFoldTo(0));
-  closeBtn.addEventListener('click', () => animateFoldTo(1));
+  openBtn.addEventListener('click', () => {
+    playFold();
+    animateFoldTo(0);
+  });
+  closeBtn.addEventListener('click', () => {
+    playFold();
+    animateFoldTo(1);
+  });
 
   seqBtn.addEventListener('click', () => {
     sequential = !sequential;
     scene.setSequential(sequential);
     seqBtn.classList.toggle('active', sequential);
     seqBtn.textContent = sequential ? 'Mod: Adım Adım' : 'Mod: Hepsi Birlikte';
+    playClick();
   });
 
   prevStepBtn.addEventListener('click', () => {
@@ -230,6 +296,7 @@ function init() {
       seqBtn.textContent = 'Mod: Adım Adım';
     }
     const currentStep = Math.round(scene.foldProgress * 5);
+    playFold();
     animateFoldTo(Math.max(0, (currentStep - 1) / 5));
   });
 
@@ -241,23 +308,52 @@ function init() {
       seqBtn.textContent = 'Mod: Adım Adım';
     }
     const currentStep = Math.round(scene.foldProgress * 5);
+    playFold();
     animateFoldTo(Math.min(1, (currentStep + 1) / 5));
   });
 
-  netSelect.addEventListener('change', () => scene.setNet(netSelect.value));
-  labelSelect.addEventListener('change', () => scene.setLabelMode(labelSelect.value));
-  oppositeBtn.addEventListener('click', () => scene.revealOpposite());
+  netSelect.addEventListener('change', () => {
+    const preset = NET_PRESETS.find((p) => p.id === netSelect.value);
+    trapBanner.classList.toggle('hidden', preset ? preset.valid : true);
+    scene.setNet(netSelect.value);
+    playClick();
+  });
+
+  labelSelect.addEventListener('change', () => {
+    scene.setLabelMode(labelSelect.value);
+    playClick();
+  });
+
+  oppositeBtn.addEventListener('click', () => {
+    scene.setHighlightOpposite(!scene.highlightOpposite);
+    playClick();
+  });
 
   threeFaceCamBtn.addEventListener('click', () => {
     scene.setCameraPreset('three');
     threeFaceCamBtn.classList.add('active');
     topCamBtn.classList.remove('active');
+    playClick();
   });
 
   topCamBtn.addEventListener('click', () => {
     scene.setCameraPreset('top');
     topCamBtn.classList.add('active');
     threeFaceCamBtn.classList.remove('active');
+    playClick();
+  });
+
+  xrayBtn.addEventListener('click', () => {
+    xrayActive = !xrayActive;
+    scene.setTransparent(xrayActive);
+    xrayBtn.classList.toggle('active', xrayActive);
+    playClick();
+  });
+
+  soundBtn.addEventListener('click', () => {
+    setMuted(!isMuted());
+    soundBtn.classList.toggle('active', !isMuted());
+    soundBtn.textContent = isMuted() ? 'Ses Kapalı' : 'Ses Açık';
   });
 
   fsBtn.addEventListener('click', () => {
@@ -266,6 +362,9 @@ function init() {
     } else {
       document.exitFullscreen?.().catch(() => {});
     }
+  });
+  document.addEventListener('fullscreenchange', () => {
+    fsBtn.textContent = document.fullscreenElement ? 'Tam Ekrandan Çık' : 'Tam Ekran';
   });
 }
 
