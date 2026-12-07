@@ -1,0 +1,13 @@
+{
+  "slug": "kup-acilimi",
+  "title": "Küp Açılımı 3B",
+  "subtitle": "Katlanma & Açılım Atölyesi",
+  "description": "6 farklı renkli yüzeye sahip küpün kapalı halinden açık haline ve açılımdan kapalı küpe dönüşümünü adım adım inceleyin.",
+  "category": "Geometri",
+  "grades": ["İlkokul", "5-7. Sınıf"],
+  "tags": ["3B", "Küp Açılımı", "6 Renk", "Adım Adım"],
+  "accent": "#4ADE80",
+  "accentSecondary": "#10B981",
+  "icon": "cubeNet",
+  "order": 2
+}

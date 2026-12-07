@@ -1,0 +1,13 @@
+{
+  "slug": "sekil-dondurme",
+  "title": "Şekil Döndürme",
+  "subtitle": "3×3 Desen & Görsel Döndürme",
+  "description": "3×3 kare içindeki desenleri veya yapıştırdığınız görselleri saat yönünde ve saat yönünün tersine 90° döndürün.",
+  "category": "Geometri",
+  "grades": ["İlkokul", "4-7. Sınıf"],
+  "tags": ["90° Döndürme", "3×3 Desen", "Görsel Yükle", "Ctrl+V"],
+  "accent": "#C084FC",
+  "accentSecondary": "#EC4899",
+  "icon": "rotate",
+  "order": 3
+}

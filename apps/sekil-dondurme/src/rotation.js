@@ -1,0 +1,102 @@
+export const PAINT_COLORS = [
+  { hex: '#FF3B5C', name: 'Kırmızı' },
+  { hex: '#FACC15', name: 'Sarı' },
+  { hex: '#22C55E', name: 'Yeşil' },
+  { hex: '#06B6D4', name: 'Turkuaz' },
+  { hex: '#8B5CF6', name: 'Mor' },
+  { hex: '#FB923C', name: 'Turuncu' },
+  { hex: '#2D1B0E', name: 'Koyu' },
+];
+
+export const PRESET_PATTERNS = [
+  {
+    id: 'l_shape',
+    name: 'L-Şekli',
+    grid: [
+      ['#8B5CF6', null, null],
+      ['#8B5CF6', null, null],
+      ['#FF3B5C', '#FF3B5C', '#FACC15'],
+    ],
+  },
+  {
+    id: 'arrow',
+    name: 'Ok İşareti',
+    grid: [
+      [null, '#22C55E', null],
+      ['#22C55E', '#22C55E', '#22C55E'],
+      [null, '#FACC15', null],
+    ],
+  },
+  {
+    id: 'stairs',
+    name: 'Merdiven',
+    grid: [
+      ['#06B6D4', null, null],
+      ['#06B6D4', '#22C55E', null],
+      ['#06B6D4', '#22C55E', '#FB923C'],
+    ],
+  },
+  {
+    id: 't_block',
+    name: 'T-Blok',
+    grid: [
+      ['#FF3B5C', '#FF3B5C', '#FF3B5C'],
+      [null, '#FACC15', null],
+      [null, '#FACC15', null],
+    ],
+  },
+  {
+    id: 'cat',
+    name: 'Sevimli Kedi',
+    grid: [
+      ['#FB923C', null, '#FB923C'],
+      ['#FACC15', '#2D1B0E', '#FACC15'],
+      [null, '#FF3B5C', null],
+    ],
+  },
+  {
+    id: 'corner_star',
+    name: 'Köşe Yıldızı',
+    grid: [
+      ['#FACC15', '#06B6D4', null],
+      ['#06B6D4', null, null],
+      [null, null, '#8B5CF6'],
+    ],
+  },
+];
+
+export function createEmptyGrid() {
+  return [
+    [null, null, null],
+    [null, null, null],
+    [null, null, null],
+  ];
+}
+
+export function cloneGrid(grid) {
+  return grid.map((row) => [...row]);
+}
+
+export function rotateGridCW(grid) {
+  const next = createEmptyGrid();
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < 3; c++) {
+      next[c][2 - r] = grid[r][c];
+    }
+  }
+  return next;
+}
+
+export function rotateGridCCW(grid) {
+  const next = createEmptyGrid();
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < 3; c++) {
+      next[2 - c][r] = grid[r][c];
+    }
+  }
+  return next;
+}
+
+export function normalizeAngle(deg) {
+  return ((deg % 360) + 360) % 360;
+}

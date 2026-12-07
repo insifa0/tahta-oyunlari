@@ -8,7 +8,11 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "test": "npm run test:projections && npm run test:nets && npm run test:rotation && npm run test:paper",
     "test:projections": "node apps/kup-gorunumleri/scripts/test-projections.mjs",
+    "test:nets": "node apps/kup-acilimi/scripts/test-nets.mjs",
+    "test:rotation": "node apps/sekil-dondurme/scripts/test-rotation.mjs",
+    "test:paper": "node apps/kagit-katlama/scripts/test-paper.mjs",
     "build:standalone:kup": "node apps/kup-gorunumleri/scripts/build-standalone.mjs"
   },
   "dependencies": {

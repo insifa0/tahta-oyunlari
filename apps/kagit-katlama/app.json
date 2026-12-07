@@ -1,0 +1,13 @@
+{
+  "slug": "kagit-katlama",
+  "title": "Kağıt Katlama",
+  "subtitle": "Katla, Kes ve Aç — Simetri",
+  "description": "Kağıdı farklı yönlerden katlayın, kenarlarından veya ortasından kesikler atın ve açıldığında nasıl göründüğünü keşfedin.",
+  "category": "Mantık",
+  "grades": ["İlkokul", "4-7. Sınıf"],
+  "tags": ["Simetri", "Katlama", "Kesme", "Geri Al"],
+  "accent": "#FF5C6C",
+  "accentSecondary": "#F97316",
+  "icon": "paperFold",
+  "order": 4
+}
