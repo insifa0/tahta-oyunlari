@@ -245,12 +245,12 @@ export class CubeNetScene {
     });
     this.materials.push(sideMat, faceMat);
 
-    // Only +Y (index 2) gets labeled faceMat; inner -Y (index 3) uses solid sideMat so text never mirrors
+    // Both +Y (index 2, unfolded top) and -Y (index 3, closed cube exterior) show faceMat
     const mesh = new THREE.Mesh(this.tileGeo, [
       sideMat,
       sideMat,
       faceMat,
-      sideMat,
+      faceMat,
       sideMat,
       sideMat,
     ]);
