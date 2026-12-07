@@ -1,0 +1,14 @@
+{
+  "slug": "kup-gorunumleri",
+  "title": "Birim Küpler 3B",
+  "subtitle": "6 Yön Görünümü Atölyesi",
+  "description": "3 boyutlu birim küplerle yapılar kurun; ön, arka, sağ, sol, üst ve alt görünümlerini canlı olarak keşfedin.",
+  "category": "Geometri",
+  "grades": ["İlkokul", "5-7. Sınıf"],
+  "tags": ["3B", "Birim Küp", "6 Yön", "Tahmin Modu"],
+  "accent": "#FDE047",
+  "accentSecondary": "#FB923C",
+  "icon": "cube",
+  "order": 1,
+  "featured": true
+}
