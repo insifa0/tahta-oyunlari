@@ -27,9 +27,10 @@ body,
   font-family: var(--font-sans);
   color: var(--ink);
   background:
-    radial-gradient(rgba(249, 115, 22, 0.12) 2px, transparent 2px),
-    linear-gradient(155deg, var(--bg-cream) 0%, var(--bg-peach) 48%, var(--bg-apricot) 100%);
-  background-size: 26px 26px, 100% 100%;
+    linear-gradient(180deg, rgba(255, 248, 231, 0.78) 0%, rgba(255, 235, 208, 0.72) 100%),
+    url('/images/island-bg.jpg');
+  background-size: cover;
+  background-position: center bottom;
 }
 
 .app-shell {
@@ -76,11 +77,11 @@ body,
 }
 
 .glass-pill {
-  background: var(--panel-bg);
-  border: 2.5px solid var(--ink);
+  background: linear-gradient(180deg, #FCEAC6 0%, #E7C389 100%);
+  border: 2.5px solid #4A2810;
   border-radius: 999px;
   padding: 5px 12px;
-  box-shadow: var(--shadow-toy);
+  box-shadow: 0 4px 0 #7C4A21;
   display: inline-flex;
   align-items: center;
   gap: 8px;

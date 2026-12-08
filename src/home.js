@@ -13,6 +13,8 @@ function normalizeTr(text) {
   return String(text || '').toLocaleLowerCase('tr');
 }
 
+const CARD_CTA_COLORS = ['cta-green', 'cta-orange', 'cta-blue', 'cta-pink'];
+
 function initHome() {
   const root = document.getElementById('app');
   if (!root) return;
@@ -23,36 +25,76 @@ function initHome() {
 
   const shell = el('div', 'portal-shell');
 
-  // Floating decorative toy shapes
-  const decor = el('div', 'toy-decor');
-  decor.appendChild(el('div', 'toy-shape toy-shape-1'));
-  decor.appendChild(el('div', 'toy-shape toy-shape-2'));
-  decor.appendChild(el('div', 'toy-shape toy-shape-3'));
-  decor.appendChild(el('div', 'toy-shape toy-shape-4'));
-  shell.appendChild(decor);
-
-  // Navbar
+  // Top Wooden Game HUD Bar
   const nav = el('header', 'portal-nav');
-  const navInner = el('div', 'nav-bar-inner');
+  const navInner = el('div', 'wood-hud-bar');
 
-  const brand = el('div', 'brand-cluster');
+  const brand = el('a', 'brand-cluster');
+  brand.href = '/';
   const brandMark = el('div', 'brand-mark');
   brandMark.innerHTML = `
     <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
-      <polygon points="16,3 28,9.5 16,16 4,9.5" fill="#FEF08A" stroke="#2D1B0E" stroke-width="1.6"/>
-      <polygon points="4,9.5 16,16 16,28.5 4,22" fill="#4ADE80" stroke="#2D1B0E" stroke-width="1.6"/>
-      <polygon points="28,9.5 16,16 16,28.5 28,22" fill="#F97316" stroke="#2D1B0E" stroke-width="1.6"/>
+      <polygon points="16,3 28,9.5 16,16 4,9.5" fill="#FEF08A" stroke="#2D1B0E" stroke-width="1.8"/>
+      <polygon points="4,9.5 16,16 16,28.5 4,22" fill="#3B82F6" stroke="#2D1B0E" stroke-width="1.8"/>
+      <polygon points="28,9.5 16,16 16,28.5 28,22" fill="#FF3B5C" stroke="#2D1B0E" stroke-width="1.8"/>
     </svg>
   `;
   const brandText = el('div', 'brand-text');
   brandText.appendChild(el('span', 'brand-name', 'Tahta Oyunları'));
-  brandText.appendChild(el('span', 'brand-sub', 'Oyuncak Dünyası • Akıllı Tahta Portalı'));
   brand.appendChild(brandMark);
   brand.appendChild(brandText);
 
+  // Center HUD Category / Grade Pills
+  const hudFilters = el('div', 'hud-filters');
+  const categories = ['Tümü', ...new Set(apps.map((a) => a.category).filter(Boolean))];
+  const chipButtons = new Map();
+
+  for (const cat of categories) {
+    const chip = el('button', 'hud-pill', cat);
+    chip.type = 'button';
+    chip.addEventListener('click', () => {
+      activeCategory = cat;
+      updateFilterButtons();
+      renderCards();
+    });
+    hudFilters.appendChild(chip);
+    chipButtons.set(cat, chip);
+  }
+
+  const gradeButtons = new Map();
+  for (const g of ['İlkokul', 'Ortaokul']) {
+    const gBtn = el('button', 'hud-pill hud-pill-grade', g);
+    gBtn.type = 'button';
+    gBtn.addEventListener('click', () => {
+      activeGrade = activeGrade === g ? 'Tüm Sınıflar' : g;
+      updateFilterButtons();
+      renderCards();
+    });
+    hudFilters.appendChild(gBtn);
+    gradeButtons.set(g, gBtn);
+  }
+
+  // Right HUD Actions (Search + Fullscreen)
   const navActions = el('div', 'nav-actions');
-  const countBadge = el('span', 'count-badge', `${apps.length} Uygulama`);
-  const fullscreenBtn = el('button', 'btn-pill', 'Tam Ekran');
+
+  const searchWrap = el('div', 'hud-search-wrap');
+  searchWrap.innerHTML = `
+    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true">
+      <circle cx="11" cy="11" r="7" />
+      <path d="M20 20L16.2 16.2" stroke-linecap="round" />
+    </svg>
+  `;
+  const searchInput = el('input', 'hud-search-input');
+  searchInput.type = 'search';
+  searchInput.placeholder = 'Oyun ara...';
+  searchInput.setAttribute('aria-label', 'Oyun ara');
+  searchInput.addEventListener('input', () => {
+    searchQuery = searchInput.value.trim();
+    renderCards();
+  });
+  searchWrap.appendChild(searchInput);
+
+  const fullscreenBtn = el('button', 'hud-icon-btn', '⛶ Tam Ekran');
   fullscreenBtn.type = 'button';
   fullscreenBtn.addEventListener('click', () => {
     if (!document.fullscreenElement) {
@@ -62,163 +104,91 @@ function initHome() {
     }
   });
   document.addEventListener('fullscreenchange', () => {
-    fullscreenBtn.textContent = document.fullscreenElement ? 'Tam Ekrandan Çık' : 'Tam Ekran';
+    fullscreenBtn.textContent = document.fullscreenElement ? '✕ Çık' : '⛶ Tam Ekran';
   });
-  const navInsta = el('a', 'insta-badge-inline');
-  navInsta.href = 'https://www.instagram.com/ciftci_selma/';
-  navInsta.target = '_blank';
-  navInsta.rel = 'noopener noreferrer';
-  navInsta.innerHTML = `
-    <span class="insta-icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3">
-        <rect x="3" y="3" width="18" height="18" rx="5"/>
-        <circle cx="12" cy="12" r="4"/>
-        <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/>
-      </svg>
-    </span>
-    <span>@ciftci_selma</span>
-  `;
-  navActions.appendChild(navInsta);
-  navActions.appendChild(countBadge);
+
+  navActions.appendChild(searchWrap);
   navActions.appendChild(fullscreenBtn);
 
   navInner.appendChild(brand);
+  navInner.appendChild(hudFilters);
   navInner.appendChild(navActions);
   nav.appendChild(navInner);
 
-  // Main Content
+  // Main Island Lobby Content
   const main = el('main', 'portal-main');
 
-  const hero = el('section', 'hero-banner');
-  const heroCopy = el('div');
-  heroCopy.appendChild(el('span', 'hero-kicker', 'Akıllı Tahta Oyun Parkı'));
-  heroCopy.appendChild(
-    el('h1', 'hero-title', 'Oynayarak Keşfet, 3 Boyutlu Düşün!')
-  );
-  heroCopy.appendChild(
-    el(
-      'p',
-      'hero-desc',
-      'Sınıfta akıllı tahtada, tablette veya bilgisayarda dokunarak keşfet, oynayarak öğren!'
-    )
-  );
-  hero.appendChild(heroCopy);
+  // Center Parchment Hero Banner ("ZEP Zekâ Oyunları")
+  const heroStage = el('section', 'hero-stage');
 
-  const teacherCard = el('a', 'teacher-promo-card');
-  teacherCard.href = 'https://www.instagram.com/ciftci_selma/';
-  teacherCard.target = '_blank';
-  teacherCard.rel = 'noopener noreferrer';
-  teacherCard.innerHTML = `
-    <span class="teacher-promo-icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2">
+  const parchmentSign = el('div', 'parchment-sign');
+  parchmentSign.innerHTML = `
+    <div class="parchment-rope rope-left" aria-hidden="true"></div>
+    <div class="parchment-rope rope-right" aria-hidden="true"></div>
+    <svg class="parchment-compass" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <circle cx="32" cy="32" r="24" stroke="#8C6239" stroke-width="2.5" stroke-dasharray="4 3"/>
+      <polygon points="32,8 37,27 56,32 37,37 32,56 27,37 8,32 27,27" fill="#B47B44" opacity="0.45"/>
+      <circle cx="32" cy="32" r="5" fill="#6B4423"/>
+    </svg>
+    <div class="parchment-map-trail" aria-hidden="true"></div>
+    <div class="parchment-kicker">ZEP</div>
+    <h1 class="parchment-title">Zekâ Oyunları</h1>
+  `;
+
+  const heroPlayBtn = el('a', 'btn-hero-play', 'Hemen Oyna ▶');
+  heroPlayBtn.href = apps[0]?.href || '/apps/kup-gorunumleri/';
+  parchmentSign.appendChild(heroPlayBtn);
+  heroStage.appendChild(parchmentSign);
+
+  // Teacher Private Lesson Pill right under the hero CTA
+  const teacherBar = el('a', 'teacher-pill-bar');
+  teacherBar.href = 'https://www.instagram.com/ciftci_selma_/';
+  teacherBar.target = '_blank';
+  teacherBar.rel = 'noopener noreferrer';
+  teacherBar.innerHTML = `
+    <span class="teacher-avatar" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2">
         <rect x="3" y="3" width="18" height="18" rx="5"/>
         <circle cx="12" cy="12" r="4"/>
         <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/>
       </svg>
     </span>
-    <span class="teacher-promo-text">
-      <span class="teacher-promo-handle">@ciftci_selma</span>
-      <span class="teacher-promo-sub">Özel Ders &amp; İletişim</span>
+    <span class="teacher-pill-text">
+      <strong>Selma Öğretmen ile Özel Ders</strong>
+      <span class="teacher-pill-handle">@ciftci_selma_ • 1–6. Sınıf &amp; ZEP</span>
     </span>
+    <span class="teacher-pill-arrow" aria-hidden="true">›</span>
   `;
-  hero.appendChild(teacherCard);
+  heroStage.appendChild(teacherBar);
+  main.appendChild(heroStage);
 
-  main.appendChild(hero);
-
-  // Search & Category Filter Bar
-  const filterBar = el('section', 'filter-bar');
-
-  const searchWrap = el('div', 'search-wrap');
-  searchWrap.innerHTML = `
-    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true">
-      <circle cx="11" cy="11" r="7" />
-      <path d="M20 20L16.2 16.2" stroke-linecap="round" />
-    </svg>
-  `;
-  const searchInput = el('input', 'search-input');
-  searchInput.type = 'search';
-  searchInput.placeholder = 'Uygulama veya konu ara...';
-  searchInput.setAttribute('aria-label', 'Uygulama veya konu ara');
-  searchInput.addEventListener('input', () => {
-    searchQuery = searchInput.value.trim();
-    renderCards();
-  });
-  searchWrap.appendChild(searchInput);
-
-  const categories = ['Tümü', ...new Set(apps.map((a) => a.category).filter(Boolean))];
-  const chipsWrap = el('div', 'category-chips');
-  const chipButtons = new Map();
-
-  for (const cat of categories) {
-    const chip = el('button', 'cat-chip', cat);
-    chip.type = 'button';
-    chip.addEventListener('click', () => {
-      activeCategory = cat;
-      updateFilterButtons();
-      renderCards();
-    });
-    chipsWrap.appendChild(chip);
-    chipButtons.set(cat, chip);
-  }
-
-  const gradeChipsWrap = el('div', 'category-chips');
-  const gradeButtons = new Map();
-  for (const grade of ['Tüm Sınıflar', 'İlkokul', 'Ortaokul']) {
-    const gChip = el('button', 'cat-chip grade-chip', grade);
-    gChip.type = 'button';
-    gChip.addEventListener('click', () => {
-      activeGrade = grade;
-      updateFilterButtons();
-      renderCards();
-    });
-    gradeChipsWrap.appendChild(gChip);
-    gradeButtons.set(grade, gChip);
-  }
-
-  const filterGroups = el('div', 'filter-groups');
-  filterGroups.appendChild(chipsWrap);
-  filterGroups.appendChild(gradeChipsWrap);
-
-  filterBar.appendChild(searchWrap);
-  filterBar.appendChild(filterGroups);
-  main.appendChild(filterBar);
-
-  // Cards Grid
-  const grid = el('section', 'apps-grid');
-  main.appendChild(grid);
-
-  // Empty Search State
-  const emptyState = el('section', 'empty-state hidden');
-  emptyState.appendChild(el('h2', 'empty-title', 'Eşleşen uygulama bulunamadı'));
-  emptyState.appendChild(
-    el('p', 'empty-desc', 'Arama kelimesini değiştirebilir veya filtreyi sıfırlayabilirsiniz.')
-  );
-  const resetBtn = el('button', 'btn-pill btn-reset', 'Filtreyi Temizle');
+  // Stone Tablet Game Cards Shelf
+  const shelf = el('section', 'stone-shelf');
+  const grid = el('section', 'cards-grid');
+  const emptyState = el('div', 'empty-state hidden');
+  emptyState.appendChild(el('p', null, 'Aradığınız kritere uygun oyun bulunamadı.'));
+  const resetBtn = el('button', 'hud-pill active', 'Filtreleri Temizle');
   resetBtn.type = 'button';
   resetBtn.addEventListener('click', () => {
     searchQuery = '';
-    searchInput.value = '';
     activeCategory = 'Tümü';
     activeGrade = 'Tüm Sınıflar';
+    searchInput.value = '';
     updateFilterButtons();
     renderCards();
   });
   emptyState.appendChild(resetBtn);
-  main.appendChild(emptyState);
 
-  // Footer
+  shelf.appendChild(grid);
+  shelf.appendChild(emptyState);
+  main.appendChild(shelf);
+
+  // Bottom Footer Strip
   const footer = el('footer', 'portal-footer');
   footer.innerHTML = `
-    <span>Selma Çiftçi • Matematik &amp; Akıllı Tahta Eğitim Portalı</span>
-    <a class="footer-insta-link" href="https://www.instagram.com/ciftci_selma/" target="_blank" rel="noopener noreferrer">
-      <span class="insta-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3">
-          <rect x="3" y="3" width="18" height="18" rx="5"/>
-          <circle cx="12" cy="12" r="4"/>
-          <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/>
-        </svg>
-      </span>
-      <span>Özel Ders ve İletişim: <strong>@ciftci_selma</strong></span>
+    <span>Selma Çiftçi • 27 Yıllık Sınıf Öğretmeni • Online Özel Ders &amp; ZEP</span>
+    <a class="footer-insta-link" href="https://www.instagram.com/ciftci_selma_/" target="_blank" rel="noopener noreferrer">
+      <span>Instagram: <strong>@ciftci_selma_</strong></span>
     </a>
   `;
 
@@ -236,99 +206,54 @@ function initHome() {
     }
   }
 
-  function matchesGrade(app) {
-    if (activeGrade === 'Tüm Sınıflar') return true;
-    const gradesStr = (app.grades || []).join(' ').toLocaleLowerCase('tr');
-    if (activeGrade === 'İlkokul') {
-      return gradesStr.includes('ilkokul') || /[1-4]\./.test(gradesStr);
-    }
-    if (activeGrade === 'Ortaokul') {
-      return gradesStr.includes('ortaokul') || /[5-8]/.test(gradesStr);
-    }
-    return true;
-  }
-
-  function matchesApp(app) {
-    if (activeCategory !== 'Tümü' && app.category !== activeCategory) {
-      return false;
-    }
-    if (!matchesGrade(app)) {
-      return false;
-    }
-    if (!searchQuery) return true;
-    const q = normalizeTr(searchQuery);
-    const haystack = [
-      app.title,
-      app.subtitle,
-      app.description,
-      app.category,
-      ...(app.grades || []),
-      ...(app.tags || []),
-    ]
-      .map(normalizeTr)
-      .join(' ');
-    return haystack.includes(q);
-  }
-
   function renderCards() {
-    const filtered = apps.filter(matchesApp);
     grid.innerHTML = '';
+    const q = normalizeTr(searchQuery);
 
-    if (filtered.length === 0) {
-      grid.classList.add('hidden');
-      emptyState.classList.remove('hidden');
-      return;
-    }
+    const filtered = apps.filter((app) => {
+      if (activeCategory !== 'Tümü' && app.category !== activeCategory) {
+        return false;
+      }
+      if (activeGrade !== 'Tüm Sınıflar') {
+        const grades = app.grades || [];
+        if (!grades.includes(activeGrade)) return false;
+      }
+      if (!q) return true;
+      const haystack = normalizeTr(
+        [app.title, app.subtitle, app.description, app.category, ...(app.tags || [])].join(' ')
+      );
+      return haystack.includes(q);
+    });
 
-    grid.classList.remove('hidden');
-    emptyState.classList.add('hidden');
+    emptyState.classList.toggle('hidden', filtered.length > 0);
 
-    for (const app of filtered) {
-      const card = el('a', 'app-card');
+    filtered.forEach((app, idx) => {
+      const [c1, c2] = app.accentColors || ['#FF8A00', '#FFD400'];
+      const ctaClass = CARD_CTA_COLORS[idx % CARD_CTA_COLORS.length];
+
+      const card = el('a', 'stone-card');
       card.href = app.href;
 
-      const banner = el('div', 'card-banner');
-      const c1 = app.accent || '#FDE047';
-      const c2 = app.accentSecondary || '#FB923C';
-      banner.style.background = `radial-gradient(circle at 50% 45%, #FEF08A 0%, ${c1} 55%, ${c2} 100%)`;
-
-      const topBadges = el('div', 'card-badges-top');
-      topBadges.appendChild(el('span', 'cat-pill', app.category || 'Etkinlik'));
-
-      const gradesWrap = el('div', 'grade-pills');
-      for (const grade of app.grades || []) {
-        gradesWrap.appendChild(el('span', 'grade-pill', grade));
+      const gradeBadge = (app.grades || [])[1] || (app.grades || [])[0] || '';
+      if (gradeBadge) {
+        card.appendChild(el('span', 'stone-grade-pill', gradeBadge));
       }
-      topBadges.appendChild(gradesWrap);
-      banner.appendChild(topBadges);
 
-      const iconHost = el('div');
-      iconHost.innerHTML = renderAppIcon(app.icon, c1, c2);
-      banner.appendChild(iconHost.firstElementChild);
+      card.appendChild(el('h2', 'stone-card-title', app.title));
 
-      const body = el('div', 'card-body');
-      body.appendChild(el('h2', 'card-title', app.title));
+      const artWrap = el('div', 'stone-art-wrap');
+      artWrap.innerHTML = renderAppIcon(app.icon, c1, c2);
+      card.appendChild(artWrap);
+
       if (app.subtitle) {
-        body.appendChild(el('p', 'card-subtitle', app.subtitle));
-      }
-      if (app.description) {
-        body.appendChild(el('p', 'card-desc', app.description));
+        card.appendChild(el('p', 'stone-card-sub', app.subtitle));
       }
 
-      if (app.tags && app.tags.length > 0) {
-        const tagsWrap = el('div', 'card-tags');
-        for (const tag of app.tags) {
-          tagsWrap.appendChild(el('span', 'tag-chip', tag));
-        }
-        body.appendChild(tagsWrap);
-      }
+      const cta = el('span', `stone-play-btn ${ctaClass}`, 'Oyna ▶');
+      card.appendChild(cta);
 
-      body.appendChild(el('span', 'card-cta', 'OYNA! →'));
-
-      card.appendChild(banner);
-      card.appendChild(body);
       grid.appendChild(card);
-    }
+    });
   }
 
   updateFilterButtons();

@@ -20,9 +20,11 @@ body {
   font-family: var(--font-sans);
   color: var(--ink);
   background:
-    radial-gradient(rgba(249, 115, 22, 0.12) 2px, transparent 2px),
-    linear-gradient(155deg, var(--bg-cream) 0%, var(--bg-peach) 48%, var(--bg-apricot) 100%);
-  background-size: 26px 26px, 100% 100%;
+    linear-gradient(180deg, rgba(255, 248, 231, 0.76) 0%, rgba(255, 235, 208, 0.72) 100%),
+    url('/images/island-bg.jpg');
+  background-size: cover;
+  background-position: center bottom;
+  background-attachment: fixed;
 }
 
 .app-shell {
@@ -38,11 +40,11 @@ body {
 }
 
 .top-bar {
-  background: rgba(255, 255, 255, 0.94);
-  border: 3px solid var(--ink);
+  background: linear-gradient(180deg, #F6D59F 0%, #DCA867 52%, #C98D49 100%);
+  border: 3px solid #4A2810;
   border-radius: 22px;
   padding: 9px 14px;
-  box-shadow: 0 5px 0 #E6C79C;
+  box-shadow: 0 5px 0 #5E3415;
   display: flex;
   flex-wrap: wrap;
   align-items: center;

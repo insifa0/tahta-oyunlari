@@ -1,7 +1,7 @@
 # Yapılan Değişiklikler ve Hata/Ders Notları
 
 Tarih: 8 Aralık 2026  
-İstek Sahibi: Öğretmen (`@ciftci_selma`)
+İstek Sahibi: Öğretmen (`@ciftci_selma_`)
 
 ---
 
@@ -28,12 +28,18 @@ Tarih: 8 Aralık 2026
 - **Tek Seferde 1 Kenar Katlama (Adım Adım Varsayılan Mod):** `src/scene.js` ve `src/main.js` içinde varsayılan katlama modu `sequential = true` (`Mod: Tek Tek (1 Kenar)`) olarak ayarlandı; butonlar `◀ 1 Kenar Aç` ve `1 Kenar Katla ▶` olarak netleştirildi, yüzde rozetine `(X/5 Kenar)` bilgisi eklendi ve animasyon süresi tek tek izlenebilecek şekilde akıcılaştırıldı.
 - **Kağıt Katlama:** Sahne üstündeki araç sekmeleri (`Tut & Katla`, `Makas`), `Kağıdı Aç` butonları ve `Önceki Adım Önizlemesi` ekranın **sol paneline** (`.left-panel`) alındı; tüm uygulama `100vh` tek ekrana sığdırıldı (`src/main.js`, `src/styles.css`).
 
-### D. Instagram ve Özel Ders Görünürlüğü (`@ciftci_selma`)
-- **Ana Sayfa (`src/home.js`, `src/home.css`):** Üst menüye şık Instagram rozeti, Hero banner içine sağ tarafa belirgin **`@ciftci_selma — Özel Ders & İletişim`** kartı (`.teacher-promo-card`) ve sayfa altına sade iletişim footer'ı (`.portal-footer`) eklendi.
-- **Alt Uygulamalar:** Sağ alt köşedeki küçük rozet yerine, Instagram kamera SVG ikonlu, **`@ciftci_selma`** ve **`Özel Ders & İletişim`** yazılı, rahat okunan iki satırlı zarif kenar kartı (`.insta-badge`) uygulandı.
+### D. Instagram ve Özel Ders Görünürlüğü (`@ciftci_selma_`)
+- **Ana Sayfa (`src/home.js`, `src/home.css`):** Üst menüye şık Instagram rozeti, Hero banner içine sağ tarafa belirgin **`@ciftci_selma_ — Özel Ders & İletişim`** kartı (`.teacher-promo-card`) ve sayfa altına sade iletişim footer'ı (`.portal-footer`) eklendi.
+- **Alt Uygulamalar:** Sağ alt köşedeki küçük rozet yerine, Instagram kamera SVG ikonlu, **`@ciftci_selma_`** ve **`Özel Ders & İletişim`** yazılı, rahat okunan iki satırlı zarif kenar kartı (`.insta-badge`) uygulandı.
 
-### E. Projeye Özel Antigravity Skilleri (`.agents/skills/`)
-- `.agents/skills/tahta-oyunlari-tasarim/SKILL.md`: Akıllı tahta yerleşimi, `100vh` sığdırma, Toybox tema ve `@ciftci_selma` iletişim kartı standartları tanımlandı.
+### E. 3A Ada Lobisi & ZEP Zekâ Oyunları Ana Sayfa Yenilemesi
+- **Arka Plan & Görsel Kimlik:** `public/images/island-bg.jpg` tropik ada sahnesi eklendi (`src/home.css`).
+- **Ahşap Oyun HUD & Parşömen Hero:** Üst menü ahşap oyun barına (`.wood-hud-bar`), orta alan ise pusulalı parşömen tabelaya (`ZEP Zekâ Oyunları` + `Hemen Oyna ▶` + `Selma Öğretmen ile Özel Ders • @ciftci_selma_`) dönüştürüldü (`src/home.js`, `src/home.css`).
+- **Taş Tablet Oyun Kartları:** 4 uygulama kartı taş tablet (`.stone-card`) ve renkli 3D `Oyna ▶` butonları ile yenilendi.
+- **Alt Uygulamalara Tema Uyumu:** Tüm 4 uygulamanın arka planına yumuşatılmış ada atmosferi ve üst barlarına ahşap/parşömen HUD dokusu uygulandı.
+
+### F. Projeye Özel Antigravity Skilleri (`.agents/skills/`)
+- `.agents/skills/tahta-oyunlari-tasarim/SKILL.md`: Akıllı tahta yerleşimi, `100vh` sığdırma, Toybox tema ve `@ciftci_selma_` iletişim kartı standartları tanımlandı.
 - `.agents/skills/tahta-oyunlari-gelistirme/SKILL.md`: Proje mimarisi, PowerShell kuralları, Three.js dikkat noktaları ve test/build doğrulama akışı belgelendi.
 
 ---

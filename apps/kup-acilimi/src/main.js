@@ -160,7 +160,7 @@ function init() {
   shell.appendChild(dock);
 
   const instaBadge = el('a', 'insta-badge');
-  instaBadge.href = 'https://www.instagram.com/ciftci_selma/';
+  instaBadge.href = 'https://www.instagram.com/ciftci_selma_/';
   instaBadge.target = '_blank';
   instaBadge.rel = 'noopener noreferrer';
   instaBadge.innerHTML = `
@@ -172,7 +172,7 @@ function init() {
       </svg>
     </span>
     <span class="insta-meta">
-      <span class="insta-handle">@ciftci_selma</span>
+      <span class="insta-handle">@ciftci_selma_</span>
       <span class="insta-sub">Özel Ders &amp; İletişim</span>
     </span>
   `;

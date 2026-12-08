@@ -2,7 +2,7 @@
 name: tahta-oyunlari-tasarim
 description: >-
   Tahta Oyunları akıllı tahta portalı ve alt uygulamaları için arayüz, yerleşim,
-  sığdırma ve öğretmen (@ciftci_selma) iletişim rozeti tasarım kuralları.
+  sığdırma ve öğretmen (@ciftci_selma_) iletişim rozeti tasarım kuralları.
   Yeni bir uygulama eklerken veya mevcut uygulamaların UI/CSS düzenini güncellerken kullanın.
 ---
 
@@ -18,12 +18,12 @@ Bu proje sınıf içi akıllı tahta, tablet ve özel ders kullanımı için tas
   - Arka plan: Krem-şeftali-kayısı gradyan (`#FFF8E7` → `#FFEBD0` → `#FFE4B5`) + noktalı ızgara.
   - Kenarlık ve gölge: Koyu kakao (`#2D1B0E`, `2.5px–3px solid`) ve alt kalın gölge (`box-shadow: 0 4px 0 #D9B382`).
 
-## 2. Öğretmen & Özel Ders Markalaması (`@ciftci_selma`)
+## 2. Öğretmen & Özel Ders Markalaması (`@ciftci_selma_`)
 - **Ana Sayfa (`src/home.js`, `src/home.css`):**
-  - Üst menüde `.insta-badge-inline`, Hero banner içinde sağda `.teacher-promo-card` (`@ciftci_selma` + `Özel Ders & İletişim`) ve sayfa altında `.portal-footer` yer almalıdır.
+  - Üst menüde `.insta-badge-inline`, Hero banner içinde sağda `.teacher-promo-card` (`@ciftci_selma_` + `Özel Ders & İletişim`) ve sayfa altında `.portal-footer` yer almalıdır.
 - **Alt Uygulamalar (`apps/*/src/`):**
   - Ekranın sağ alt kenarında oyunu/sahneyi kapatmayacak şekilde, rahatça okunan iki satırlı `.insta-badge` kartı bulunmalıdır:
     - Instagram kamera SVG ikonu (`.insta-icon`)
-    - Üst satır: `@ciftci_selma` (`.insta-handle`)
+    - Üst satır: `@ciftci_selma_` (`.insta-handle`)
     - Alt satır: `Özel Ders & İletişim` (`.insta-sub`)
-    - Bağlantı: `https://www.instagram.com/ciftci_selma/` (`target="_blank" rel="noopener noreferrer"`).
+    - Bağlantı: `https://www.instagram.com/ciftci_selma_/` (`target="_blank" rel="noopener noreferrer"`).
