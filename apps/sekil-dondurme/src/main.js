@@ -145,10 +145,12 @@ function init() {
   leftPanel.appendChild(quickAnglesRow);
 
   const rotateBtns = el('div', 'rotate-buttons');
-  const ccwBtn = el('button', 'btn-pill btn-rotate-ccw', '⟲ Tersi (-90°)');
+  const ccwBtn = el('button', 'btn-pill btn-rotate-ccw', '⟲ -90°');
   ccwBtn.type = 'button';
-  const cwBtn = el('button', 'btn-pill btn-rotate-cw', '⟳ Saat Yönü (+90°)');
+  ccwBtn.title = 'Saat Yönü Tersi';
+  const cwBtn = el('button', 'btn-pill btn-rotate-cw', '⟳ +90°');
   cwBtn.type = 'button';
+  cwBtn.title = 'Saat Yönü';
   rotateBtns.appendChild(ccwBtn);
   rotateBtns.appendChild(cwBtn);
   leftPanel.appendChild(rotateBtns);
@@ -281,11 +283,6 @@ function init() {
   imagePanel.appendChild(uploadBox);
   sidePanel.appendChild(imagePanel);
 
-  workspace.appendChild(leftPanel);
-  workspace.appendChild(stageCard);
-  workspace.appendChild(sidePanel);
-  shell.appendChild(workspace);
-
   const instaBadge = el('a', 'insta-badge');
   instaBadge.href = 'https://www.instagram.com/ciftci_selma_/';
   instaBadge.target = '_blank';
@@ -303,7 +300,14 @@ function init() {
       <span class="insta-sub">Özel Ders &amp; İletişim</span>
     </span>
   `;
-  shell.appendChild(instaBadge);
+
+  workspace.appendChild(leftPanel);
+  workspace.appendChild(stageCard);
+
+  instaBadge.className = 'insta-badge';
+  sidePanel.appendChild(instaBadge);
+  workspace.appendChild(sidePanel);
+  shell.appendChild(workspace);
 
   root.appendChild(shell);
 
@@ -370,8 +374,8 @@ function init() {
     for (const [deg, chip] of angleChipMap.entries()) {
       chip.classList.toggle('active', deg === state.selectedDegree);
     }
-    ccwBtn.textContent = `⟲ Tersi (-${state.selectedDegree}°)`;
-    cwBtn.textContent = `⟳ Saat Yönü (+${state.selectedDegree}°)`;
+    ccwBtn.textContent = `⟲ -${state.selectedDegree}°`;
+    cwBtn.textContent = `⟳ +${state.selectedDegree}°`;
   }
 
   function updatePalette() {

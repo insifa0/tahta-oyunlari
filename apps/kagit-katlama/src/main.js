@@ -238,11 +238,6 @@ function init() {
   prevBlock.appendChild(prevWrap);
   leftPanel.appendChild(prevBlock);
 
-  workspace.appendChild(leftPanel);
-  workspace.appendChild(stageCard);
-  workspace.appendChild(sidePanel);
-  shell.appendChild(workspace);
-
   const instaBadge = el('a', 'insta-badge');
   instaBadge.href = 'https://www.instagram.com/ciftci_selma_/';
   instaBadge.target = '_blank';
@@ -260,7 +255,12 @@ function init() {
       <span class="insta-sub">Özel Ders &amp; İletişim</span>
     </span>
   `;
-  shell.appendChild(instaBadge);
+  sidePanel.appendChild(instaBadge);
+
+  workspace.appendChild(leftPanel);
+  workspace.appendChild(stageCard);
+  workspace.appendChild(sidePanel);
+  shell.appendChild(workspace);
 
   root.appendChild(shell);
 

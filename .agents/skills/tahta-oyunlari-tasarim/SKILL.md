@@ -20,9 +20,10 @@ Bu proje sınıf içi akıllı tahta, tablet ve özel ders kullanımı için tas
 
 ## 2. Öğretmen & Özel Ders Markalaması (`@ciftci_selma_`)
 - **Ana Sayfa (`src/home.js`, `src/home.css`):**
-  - Üst menüde `.insta-badge-inline`, Hero banner içinde sağda `.teacher-promo-card` (`@ciftci_selma_` + `Özel Ders & İletişim`) ve sayfa altında `.portal-footer` yer almalıdır.
+  - Tropik ada arka planı (`/images/island-bg.jpg`), ahşap HUD bar (`.wood-hud-bar`), kaşif karakterler (`explorer-boy.png`, `explorer-girl.png`), parşömen hero (`.parchment-sign`), taş tablet kartları (`.stone-card`), `.teacher-pill-bar` (`@ciftci_selma_` + `Özel Ders & İletişim`) ve `.portal-footer` yer almalıdır.
 - **Alt Uygulamalar (`apps/*/src/`):**
-  - Ekranın sağ alt kenarında oyunu/sahneyi kapatmayacak şekilde, rahatça okunan iki satırlı `.insta-badge` kartı bulunmalıdır:
+  - Masaüstü bilgisayar (1366×768+) ekranlarında tüm bileşenler kaydırma çubuğu olmadan ve buton kesilmeden tek ekrana sığmalıdır.
+  - `.insta-badge` kartı sağ/sol panel içinde akış içi (`margin-top: auto`) veya sahneyi/paneli kapatmayan köşede konumlandırılmalıdır (`position: fixed` ile `.side-panel` üzerine binmemelidir).
     - Instagram kamera SVG ikonu (`.insta-icon`)
     - Üst satır: `@ciftci_selma_` (`.insta-handle`)
     - Alt satır: `Özel Ders & İletişim` (`.insta-sub`)

@@ -227,10 +227,10 @@ body,
 .side-dock-wrap {
   position: absolute;
   left: 12px;
-  top: 50%;
+  top: calc(50% + 26px);
   transform: translateY(-50%);
   z-index: 20;
-  max-height: calc(100vh - 150px);
+  max-height: calc(100vh - 155px);
   display: flex;
   flex-direction: column;
   pointer-events: none;
@@ -238,18 +238,18 @@ body,
 
 .side-dock {
   pointer-events: auto;
-  background: rgba(255, 255, 255, 0.96);
-  border: 2.5px solid var(--ink);
+  background: linear-gradient(180deg, #FDF6E4 0%, #F4E4C4 100%);
+  border: 2.5px solid #4A2810;
   border-radius: 22px;
   padding: 8px 7px;
-  box-shadow: 0 5px 0 #D9B382, var(--shadow-lg);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.75), 0 5px 0 #8C5828, var(--shadow-lg);
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: 6px;
   overflow-y: auto;
   max-height: 100%;
-  width: 92px;
+  width: 94px;
 }
 
 .side-dock .btn-pill {
@@ -468,8 +468,8 @@ body,
   width: 344px;
   max-width: 92vw;
   height: 100%;
-  background: #FFFBF2;
-  border-left: 3px solid var(--ink);
+  background: linear-gradient(180deg, #FDF6E4 0%, #F4E4C4 100%);
+  border-left: 3px solid #4A2810;
   display: flex;
   flex-direction: column;
   z-index: 25;

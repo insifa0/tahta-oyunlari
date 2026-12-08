@@ -40,11 +40,13 @@ body {
 }
 
 .top-bar {
-  background: linear-gradient(180deg, #F6D59F 0%, #DCA867 52%, #C98D49 100%);
+  background-color: #C98D49;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='70' viewBox='0 0 520 70'%3E%3Cdefs%3E%3ClinearGradient id='wg' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23F6D299'/%3E%3Cstop offset='48%25' stop-color='%23DC9F59'/%3E%3Cstop offset='100%25' stop-color='%23B87735'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='520' height='70' fill='url(%23wg)'/%3E%3Cpath d='M0 14 Q130 8 260 14 T520 14' stroke='%238C521D' stroke-width='1.8' fill='none' opacity='0.32'/%3E%3Cpath d='M0 34 Q130 41 260 34 T520 34' stroke='%236E3D12' stroke-width='1.4' fill='none' opacity='0.26'/%3E%3Cpath d='M0 54 Q130 48 260 54 T520 54' stroke='%238C521D' stroke-width='1.8' fill='none' opacity='0.28'/%3E%3Cellipse cx='140' cy='24' rx='18' ry='5' stroke='%237A4416' stroke-width='1.3' fill='none' opacity='0.22'/%3E%3Cellipse cx='390' cy='45' rx='22' ry='6' stroke='%237A4416' stroke-width='1.3' fill='none' opacity='0.22'/%3E%3C/svg%3E");
+  background-size: 520px 100%;
   border: 3px solid #4A2810;
-  border-radius: 22px;
-  padding: 9px 14px;
-  box-shadow: 0 5px 0 #5E3415;
+  border-radius: 20px;
+  padding: 8px 14px;
+  box-shadow: inset 0 2px 0 rgba(255, 245, 215, 0.5), 0 4px 0 #5E3415;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -117,14 +119,14 @@ body {
 
 /* Top Visual Storyboard Strip (0° -> Step 1 -> ... -> Step 5) */
 .storyboard-card {
-  background: rgba(255, 251, 242, 0.96);
-  border: 2.5px solid var(--ink);
+  background: linear-gradient(180deg, #FDF6E4 0%, #F4E4C4 100%);
+  border: 2.5px solid #4A2810;
   border-radius: 18px;
-  padding: 8px 12px;
-  box-shadow: 0 4px 0 #D9B382;
+  padding: 6px 12px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.75), 0 4px 0 #8C5828;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   flex-shrink: 0;
 }
 
@@ -203,9 +205,9 @@ body {
 }
 
 .story-preview-box {
-  width: 48px;
-  height: 48px;
-  border-radius: 9px;
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
   border: 2px solid var(--ink);
   background: #FFFBF2;
   overflow: hidden;
@@ -231,29 +233,29 @@ body {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 240px 1fr 270px;
+  grid-template-columns: 264px 1fr 274px;
   gap: 12px;
   align-items: stretch;
 }
 
 .left-panel {
-  background: #FFFBF2;
-  border: 2.5px solid var(--ink);
+  background: linear-gradient(180deg, #FDF6E4 0%, #F4E4C4 100%);
+  border: 2.5px solid #4A2810;
   border-radius: 22px;
-  padding: 12px;
-  box-shadow: 0 5px 0 #D9B382;
+  padding: 10px 11px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.75), 0 5px 0 #8C5828;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   overflow-y: auto;
 }
 
 .stage-card {
-  background: #FFFFFF;
-  border: 3px solid var(--ink);
+  background: linear-gradient(180deg, #FFFDF7 0%, #F9EEDB 100%);
+  border: 3px solid #4A2810;
   border-radius: 24px;
   padding: 12px;
-  box-shadow: 0 6px 0 #D9B382;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.85), 0 6px 0 #8C5828;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -262,8 +264,8 @@ body {
 
 .rotate-arena {
   position: relative;
-  width: min(350px, 46vh, 66vw);
-  height: min(350px, 46vh, 66vw);
+  width: min(390px, 50vh, 66vw);
+  height: min(390px, 50vh, 66vw);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -416,33 +418,33 @@ body {
 
 .rotate-buttons,
 .mirror-buttons {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
 }
 
 .btn-rotate-ccw {
   background: linear-gradient(180deg, #C084FC 0%, #A855F7 100%);
   color: #FFFFFF;
   box-shadow: 0 4px 0 #6B21A8;
-  padding: 8px 12px;
-  font-size: 13px;
+  padding: 7px 8px;
+  font-size: 12px;
 }
 
 .btn-rotate-cw {
   background: linear-gradient(180deg, #2EE678 0%, #22C55E 100%);
   color: #0B2E16;
   box-shadow: 0 4px 0 #15803D;
-  padding: 8px 12px;
-  font-size: 13px;
+  padding: 7px 8px;
+  font-size: 12px;
 }
 
 .btn-mirror {
   background: linear-gradient(180deg, #67E8F9 0%, #06B6D4 100%);
   color: #083344;
   box-shadow: 0 4px 0 #0E7490;
-  padding: 8px 12px;
-  font-size: 13px;
+  padding: 7px 8px;
+  font-size: 12px;
 }
 
 .btn-mirror.active {
@@ -463,11 +465,11 @@ body {
 
 /* Side Panel */
 .side-panel {
-  background: #FFFBF2;
-  border: 2.5px solid var(--ink);
+  background: linear-gradient(180deg, #FDF6E4 0%, #F4E4C4 100%);
+  border: 2.5px solid #4A2810;
   border-radius: 22px;
-  padding: 12px;
-  box-shadow: 0 5px 0 #D9B382;
+  padding: 11px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.75), 0 5px 0 #8C5828;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -526,18 +528,17 @@ body {
 }
 
 .insta-badge {
-  position: fixed;
-  right: 14px;
-  bottom: 12px;
-  z-index: 30;
+  margin-top: auto;
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 9px;
-  padding: 6px 13px 6px 8px;
+  padding: 7px 12px 7px 8px;
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.94);
-  border: 2.5px solid var(--ink);
-  box-shadow: 0 3px 0 #D9B382;
+  border: 2.5px solid #4A2810;
+  box-shadow: 0 3px 0 #8C5828;
   color: var(--ink);
   text-decoration: none;
   transition: transform 0.12s ease, background 0.15s ease;

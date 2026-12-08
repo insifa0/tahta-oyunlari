@@ -15,8 +15,6 @@ function init() {
   if (!root) return;
 
   const shell = el('div', 'app-shell');
-  const canvasMount = el('div', 'canvas-mount');
-  shell.appendChild(canvasMount);
 
   // Top Bar
   const topBar = el('div', 'top-bar');
@@ -76,13 +74,18 @@ function init() {
   topBar.appendChild(topRight);
   shell.appendChild(topBar);
 
+  // Stage Area below top bar (prevents overlap when top-bar wraps)
+  const stageArea = el('div', 'stage-area');
+  const canvasMount = el('div', 'canvas-mount');
+  stageArea.appendChild(canvasMount);
+
   // Invalid "Tuzak" Net Warning Banner
   const trapBanner = el(
     'div',
     'trap-banner hidden',
     'Dikkat! Bu açılım katlandığında yüzler çakışır — küp oluşturmaz!'
   );
-  shell.appendChild(trapBanner);
+  stageArea.appendChild(trapBanner);
 
   // Face Selection & Opposite Guess Game Card
   const faceCard = el('div', 'face-card');
@@ -107,7 +110,7 @@ function init() {
   faceCard.appendChild(guessChoices);
   faceCard.appendChild(guessFeedback);
   faceCard.appendChild(oppositeBtn);
-  shell.appendChild(faceCard);
+  stageArea.appendChild(faceCard);
 
   // Bottom Control Dock (styled as left side dock in CSS)
   const dock = el('div', 'bottom-dock');
@@ -157,7 +160,7 @@ function init() {
   controlsRow.appendChild(leftCtrls);
   controlsRow.appendChild(rightCtrls);
   dock.appendChild(controlsRow);
-  shell.appendChild(dock);
+  stageArea.appendChild(dock);
 
   const instaBadge = el('a', 'insta-badge');
   instaBadge.href = 'https://www.instagram.com/ciftci_selma_/';
@@ -176,7 +179,8 @@ function init() {
       <span class="insta-sub">Özel Ders &amp; İletişim</span>
     </span>
   `;
-  shell.appendChild(instaBadge);
+  stageArea.appendChild(instaBadge);
+  shell.appendChild(stageArea);
 
   root.appendChild(shell);
 

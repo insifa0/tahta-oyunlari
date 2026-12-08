@@ -36,7 +36,11 @@ Tarih: 8 Aralık 2026
 - **Arka Plan & Görsel Kimlik:** `public/images/island-bg.jpg` tropik ada sahnesi eklendi (`src/home.css`).
 - **Ahşap Oyun HUD & Parşömen Hero:** Üst menü ahşap oyun barına (`.wood-hud-bar`), orta alan ise pusulalı parşömen tabelaya (`ZEP Zekâ Oyunları` + `Hemen Oyna ▶` + `Selma Öğretmen ile Özel Ders • @ciftci_selma_`) dönüştürüldü (`src/home.js`, `src/home.css`).
 - **Taş Tablet Oyun Kartları:** 4 uygulama kartı taş tablet (`.stone-card`) ve renkli 3D `Oyna ▶` butonları ile yenilendi.
-- **Alt Uygulamalara Tema Uyumu:** Tüm 4 uygulamanın arka planına yumuşatılmış ada atmosferi ve üst barlarına ahşap/parşömen HUD dokusu uygulandı.
+- **Alt Uygulamalara Tema Uyumu & Bilgisayar Ekranı Sığdırma İyileştirmeleri:**
+  - Tüm 4 uygulamanın arka planına yumuşatılmış ada atmosferi, panellerine sıcak kumtaşı/parşömen gradyanı (`#FDF6E4` → `#F4E4C4`) ve üst barlarına 520px kesintisiz ahşap HUD dokusu uygulandı.
+  - `sekil-dondurme` sol panelindeki döndürme & ayna butonları 2 sütunlu grid (`1fr 1fr`) yapılarak `Dikey Ayna` butonunun kesilmesi ve dikey scrollbar çıkması engellendi; `.rotate-arena` `50vh`ye büyütüldü.
+  - `sekil-dondurme` ve `kagit-katlama` içinde `.insta-badge` `position: fixed` yerine `.side-panel` en altına akış içi (`margin-top: auto`) taşındı; `kagit-katlama` `.prev-canvas` `66px × 66px` yapılarak panel taşması giderildi.
+  - `kup-acilimi` içinde `.top-bar` akışa alınarak `.stage-area` eklendi, böylece `.top-bar` 2 satıra sardığında `.face-card` ve `.trap-banner` ile çakışma ihtimali ortadan kaldırıldı ve `@media (max-width: 960px)` kuralı eklendi.
 
 ### F. Projeye Özel Antigravity Skilleri (`.agents/skills/`)
 - `.agents/skills/tahta-oyunlari-tasarim/SKILL.md`: Akıllı tahta yerleşimi, `100vh` sığdırma, Toybox tema ve `@ciftci_selma_` iletişim kartı standartları tanımlandı.

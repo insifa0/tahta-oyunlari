@@ -49,11 +49,19 @@ body {
 }
 
 .wood-hud-bar {
-  background: linear-gradient(180deg, #F6D59F 0%, #DCA867 52%, #C98D49 100%);
+  position: relative;
+  background-color: #C98D49;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='70' viewBox='0 0 520 70'%3E%3Cdefs%3E%3ClinearGradient id='wg' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23F6D299'/%3E%3Cstop offset='48%25' stop-color='%23DC9F59'/%3E%3Cstop offset='100%25' stop-color='%23B87735'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='520' height='70' fill='url(%23wg)'/%3E%3Cpath d='M0 14 Q130 8 260 14 T520 14' stroke='%238C521D' stroke-width='1.8' fill='none' opacity='0.32'/%3E%3Cpath d='M0 34 Q130 41 260 34 T520 34' stroke='%236E3D12' stroke-width='1.4' fill='none' opacity='0.26'/%3E%3Cpath d='M0 54 Q130 48 260 54 T520 54' stroke='%238C521D' stroke-width='1.8' fill='none' opacity='0.28'/%3E%3Cellipse cx='140' cy='24' rx='18' ry='5' stroke='%237A4416' stroke-width='1.3' fill='none' opacity='0.22'/%3E%3Cellipse cx='390' cy='45' rx='22' ry='6' stroke='%237A4416' stroke-width='1.3' fill='none' opacity='0.22'/%3E%3C/svg%3E");
+  background-size: 520px 100%;
   border: 3px solid #4A2810;
   border-radius: 22px;
   padding: 8px 14px;
-  box-shadow: 0 5px 0 #5E3415, 0 10px 22px rgba(0, 0, 0, 0.24);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 245, 215, 0.55),
+    inset 0 -3px 0 rgba(90, 45, 10, 0.35),
+    0 5px 0 #5E3415,
+    0 10px 22px rgba(0, 0, 0, 0.24);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -207,32 +215,60 @@ body {
   gap: 14px;
 }
 
-/* Parchment Hero Sign */
+/* Parchment Hero Sign + Explorer Characters */
 .hero-stage {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  margin-top: 6px;
+  gap: 8px;
+  margin-top: 2px;
+  width: 100%;
+}
+
+.hero-characters-row {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 960px;
+}
+
+.hero-explorer {
+  height: clamp(145px, 23vh, 215px);
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 12px rgba(45, 27, 14, 0.32));
+  pointer-events: none;
+  flex-shrink: 0;
+  margin-bottom: -14px;
+  z-index: 6;
+}
+
+.explorer-right {
+  transform: scaleX(-1);
 }
 
 .parchment-sign {
   position: relative;
-  min-width: min(460px, 92vw);
+  min-width: min(440px, 86vw);
   padding: 18px 36px 20px;
-  background:
-    radial-gradient(circle at 20% 25%, rgba(255, 255, 255, 0.5), transparent 60%),
-    linear-gradient(175deg, #FCEAC6 0%, #F3D19B 55%, #E3B370 100%);
+  background-color: #F4D59D;
+  background-image:
+    radial-gradient(ellipse at center, rgba(255, 248, 225, 0.55) 30%, rgba(180, 120, 55, 0.34) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.55  0 0 0 0 0.35  0 0 0 0 0.16  0 0 0 0.11 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3Cpath d='M12 18 Q40 8 70 16 M150 198 Q182 208 206 192 M18 190 Q35 204 54 196' stroke='%238C5828' stroke-width='1.5' fill='none' opacity='0.28'/%3E%3C/svg%3E");
   border: 3.5px solid #4A2810;
   border-radius: 26px;
   box-shadow:
     0 7px 0 #7C4A21,
     0 18px 36px rgba(0, 0, 0, 0.28),
-    inset 0 0 24px rgba(140, 88, 40, 0.24);
+    inset 0 0 28px rgba(124, 74, 33, 0.32);
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
+  z-index: 4;
 }
 
 .parchment-rope {
@@ -375,12 +411,21 @@ body {
 
 /* Stone Tablet Game Cards Shelf */
 .stone-shelf {
+  position: relative;
+  z-index: 7;
   width: 100%;
-  background: linear-gradient(180deg, rgba(214, 184, 138, 0.9) 0%, rgba(168, 130, 86, 0.95) 100%);
+  background-color: #B99364;
+  background-image:
+    linear-gradient(180deg, rgba(226, 198, 152, 0.55) 0%, rgba(154, 116, 72, 0.65) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cfilter id='st'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.35  0 0 0 0 0.22  0 0 0 0 0.1  0 0 0 0.16 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23st)'/%3E%3Cpath d='M10 30 L34 48 L26 70 M180 12 L195 36 L220 42 M95 210 L118 192 L135 204' stroke='%234A2810' stroke-width='1.5' fill='none' opacity='0.24'/%3E%3C/svg%3E");
   border: 3.5px solid #4A2810;
   border-radius: 28px;
-  padding: 16px;
-  box-shadow: 0 8px 0 #5E3415, 0 20px 40px rgba(0, 0, 0, 0.3);
+  padding: 15px;
+  box-shadow:
+    inset 0 3px 0 rgba(255, 245, 220, 0.5),
+    inset 0 -4px 0 rgba(74, 40, 16, 0.35),
+    0 8px 0 #5E3415,
+    0 20px 40px rgba(0, 0, 0, 0.3);
 }
 
 .cards-grid {
@@ -397,11 +442,17 @@ body {
   text-align: center;
   text-decoration: none;
   color: var(--ink);
-  background: linear-gradient(180deg, var(--stone-top) 0%, var(--stone-bot) 100%);
+  background-color: #F4E4C4;
+  background-image:
+    radial-gradient(circle at 50% 20%, rgba(255, 255, 255, 0.6) 0%, rgba(212, 180, 132, 0.25) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='cs'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.45  0 0 0 0 0.3  0 0 0 0 0.15  0 0 0 0.12 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23cs)'/%3E%3Cpath d='M8 24 L22 36 M152 140 L168 128 L174 134 M16 146 L28 158' stroke='%237C4A21' stroke-width='1.4' fill='none' opacity='0.28'/%3E%3Ccircle cx='28' cy='110' r='2' fill='%238C5828' opacity='0.2'/%3E%3Ccircle cx='148' cy='44' r='2.5' fill='%238C5828' opacity='0.18'/%3E%3C/svg%3E");
   border: 3px solid #5C3A21;
   border-radius: 22px;
   padding: 14px 12px 14px;
-  box-shadow: 0 5px 0 #8C5828, inset 0 2px 0 rgba(255, 255, 255, 0.7);
+  box-shadow:
+    0 5px 0 #8C5828,
+    inset 0 3px 0 rgba(255, 255, 255, 0.78),
+    inset 0 -3px 0 rgba(120, 80, 40, 0.22);
   transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease;
 }
 
@@ -545,6 +596,16 @@ body {
 @media (max-width: 1024px) {
   .cards-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hero-explorer {
+    height: 135px;
+  }
+}
+
+@media (max-width: 720px) {
+  .hero-explorer {
+    display: none;
   }
 }
 

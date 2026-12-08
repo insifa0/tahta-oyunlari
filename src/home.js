@@ -118,8 +118,16 @@ function initHome() {
   // Main Island Lobby Content
   const main = el('main', 'portal-main');
 
-  // Center Parchment Hero Banner ("ZEP Zekâ Oyunları")
+  // Center Parchment Hero Banner ("ZEP Zekâ Oyunları") with Explorer Characters
   const heroStage = el('section', 'hero-stage');
+
+  const heroRow = el('div', 'hero-characters-row');
+
+  const boyImg = document.createElement('img');
+  boyImg.src = '/images/explorer-boy.png';
+  boyImg.alt = 'Kaşif Çocuk';
+  boyImg.className = 'hero-explorer explorer-left';
+  heroRow.appendChild(boyImg);
 
   const parchmentSign = el('div', 'parchment-sign');
   parchmentSign.innerHTML = `
@@ -138,7 +146,15 @@ function initHome() {
   const heroPlayBtn = el('a', 'btn-hero-play', 'Hemen Oyna ▶');
   heroPlayBtn.href = apps[0]?.href || '/apps/kup-gorunumleri/';
   parchmentSign.appendChild(heroPlayBtn);
-  heroStage.appendChild(parchmentSign);
+  heroRow.appendChild(parchmentSign);
+
+  const girlImg = document.createElement('img');
+  girlImg.src = '/images/explorer-girl.png';
+  girlImg.alt = 'Kaşif Kız';
+  girlImg.className = 'hero-explorer explorer-right';
+  heroRow.appendChild(girlImg);
+
+  heroStage.appendChild(heroRow);
 
   // Teacher Private Lesson Pill right under the hero CTA
   const teacherBar = el('a', 'teacher-pill-bar');
