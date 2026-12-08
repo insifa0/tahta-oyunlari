@@ -102,7 +102,7 @@ export class CubeNetScene {
 
     this.netId = NET_PRESETS[0].id;
     this.foldProgress = 1;
-    this.sequential = false;
+    this.sequential = true;
     this.labelMode = 'name'; // 'name' | 'number' | 'dice' | 'arrow' | 'none'
     this.transparentMode = false;
     this.selectedFaceId = null;

@@ -68,7 +68,16 @@ function initHome() {
   navInsta.href = 'https://www.instagram.com/ciftci_selma/';
   navInsta.target = '_blank';
   navInsta.rel = 'noopener noreferrer';
-  navInsta.innerHTML = '<span class="insta-icon" aria-hidden="true">IG</span><span>@ciftci_selma</span>';
+  navInsta.innerHTML = `
+    <span class="insta-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3">
+        <rect x="3" y="3" width="18" height="18" rx="5"/>
+        <circle cx="12" cy="12" r="4"/>
+        <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/>
+      </svg>
+    </span>
+    <span>@ciftci_selma</span>
+  `;
   navActions.appendChild(navInsta);
   navActions.appendChild(countBadge);
   navActions.appendChild(fullscreenBtn);
@@ -94,6 +103,26 @@ function initHome() {
     )
   );
   hero.appendChild(heroCopy);
+
+  const teacherCard = el('a', 'teacher-promo-card');
+  teacherCard.href = 'https://www.instagram.com/ciftci_selma/';
+  teacherCard.target = '_blank';
+  teacherCard.rel = 'noopener noreferrer';
+  teacherCard.innerHTML = `
+    <span class="teacher-promo-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <rect x="3" y="3" width="18" height="18" rx="5"/>
+        <circle cx="12" cy="12" r="4"/>
+        <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/>
+      </svg>
+    </span>
+    <span class="teacher-promo-text">
+      <span class="teacher-promo-handle">@ciftci_selma</span>
+      <span class="teacher-promo-sub">Özel Ders &amp; İletişim</span>
+    </span>
+  `;
+  hero.appendChild(teacherCard);
+
   main.appendChild(hero);
 
   // Search & Category Filter Bar
@@ -178,11 +207,20 @@ function initHome() {
   main.appendChild(emptyState);
 
   // Footer
-  const footer = el(
-    'footer',
-    'portal-footer',
-    'Tahta Oyunları • Çocuklar ve akıllı tahtalar için eğlenceli 3B oyun portalı'
-  );
+  const footer = el('footer', 'portal-footer');
+  footer.innerHTML = `
+    <span>Selma Çiftçi • Matematik &amp; Akıllı Tahta Eğitim Portalı</span>
+    <a class="footer-insta-link" href="https://www.instagram.com/ciftci_selma/" target="_blank" rel="noopener noreferrer">
+      <span class="insta-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3">
+          <rect x="3" y="3" width="18" height="18" rx="5"/>
+          <circle cx="12" cy="12" r="4"/>
+          <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/>
+        </svg>
+      </span>
+      <span>Özel Ders ve İletişim: <strong>@ciftci_selma</strong></span>
+    </a>
+  `;
 
   shell.appendChild(nav);
   shell.appendChild(main);
@@ -295,13 +333,6 @@ function initHome() {
 
   updateFilterButtons();
   renderCards();
-
-  const cornerInsta = el('a', 'insta-badge-corner');
-  cornerInsta.href = 'https://www.instagram.com/ciftci_selma/';
-  cornerInsta.target = '_blank';
-  cornerInsta.rel = 'noopener noreferrer';
-  cornerInsta.innerHTML = '<span class="insta-icon" aria-hidden="true">IG</span><span>@ciftci_selma</span>';
-  shell.appendChild(cornerInsta);
 }
 
 initHome();

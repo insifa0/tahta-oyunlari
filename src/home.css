@@ -98,48 +98,123 @@ body {
   animation: floatReverse 6.4s ease-in-out infinite;
 }
 
-.insta-badge-inline,
-.insta-badge-corner {
+.insta-badge-inline {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 11px 5px 7px;
+  gap: 7px;
+  padding: 6px 14px 6px 8px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.94);
+  background: #FFF8E7;
   border: 2.5px solid var(--ink);
   box-shadow: 0 3px 0 #D9B382;
   color: var(--ink);
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 900;
   text-decoration: none;
   transition: transform 0.12s ease, background 0.15s ease;
 }
 
-.insta-badge-inline:hover,
-.insta-badge-corner:hover {
+.insta-badge-inline:hover {
   transform: translateY(-1px);
   background: #FEF08A;
-}
-
-.insta-badge-corner {
-  position: fixed;
-  right: 14px;
-  bottom: 12px;
-  z-index: 30;
 }
 
 .insta-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
   background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
   color: #ffffff;
-  font-size: 9px;
-  font-weight: 900;
   border: 1.5px solid var(--ink);
+  flex-shrink: 0;
+}
+
+.teacher-promo-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 18px;
+  border-radius: 20px;
+  background: #FFFBF2;
+  border: 2.5px solid var(--ink);
+  box-shadow: 0 4px 0 #D9B382;
+  text-decoration: none;
+  color: var(--ink);
+  transition: transform 0.14s ease, background 0.15s ease;
+}
+
+.teacher-promo-card:hover {
+  transform: translateY(-2px);
+  background: #FEF9C3;
+}
+
+.teacher-promo-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+  color: #ffffff;
+  border: 2px solid var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.teacher-promo-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.teacher-promo-handle {
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--ink);
+}
+
+.teacher-promo-sub {
+  font-size: 12px;
+  font-weight: 800;
+  color: #EA580C;
+}
+
+.portal-footer {
+  position: relative;
+  z-index: 2;
+  width: min(1240px, 100%);
+  margin: 0 auto 18px;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink-muted);
+}
+
+.footer-insta-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid var(--ink);
+  box-shadow: 0 3px 0 #D9B382;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.footer-insta-link:hover {
+  background: #FEF08A;
 }
 
 /* Navbar */

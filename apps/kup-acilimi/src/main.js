@@ -143,11 +143,11 @@ function init() {
   leftCtrls.appendChild(openBtn);
   leftCtrls.appendChild(closeBtn);
 
-  const seqBtn = el('button', 'btn-pill', 'Mod: Hepsi Birlikte');
+  const seqBtn = el('button', 'btn-pill active', 'Mod: Tek Tek (1 Kenar)');
   seqBtn.type = 'button';
-  const prevStepBtn = el('button', 'btn-pill', '◀ Önceki Adım');
+  const prevStepBtn = el('button', 'btn-pill', '◀ 1 Kenar Aç');
   prevStepBtn.type = 'button';
-  const nextStepBtn = el('button', 'btn-pill', 'Sonraki Adım ▶');
+  const nextStepBtn = el('button', 'btn-pill', '1 Kenar Katla ▶');
   nextStepBtn.type = 'button';
 
   rightCtrls.appendChild(seqBtn);
@@ -163,13 +163,25 @@ function init() {
   instaBadge.href = 'https://www.instagram.com/ciftci_selma/';
   instaBadge.target = '_blank';
   instaBadge.rel = 'noopener noreferrer';
-  instaBadge.innerHTML = '<span class="insta-icon" aria-hidden="true">IG</span><span>@ciftci_selma</span>';
+  instaBadge.innerHTML = `
+    <span class="insta-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2">
+        <rect x="3" y="3" width="18" height="18" rx="5"/>
+        <circle cx="12" cy="12" r="4"/>
+        <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/>
+      </svg>
+    </span>
+    <span class="insta-meta">
+      <span class="insta-handle">@ciftci_selma</span>
+      <span class="insta-sub">Özel Ders &amp; İletişim</span>
+    </span>
+  `;
   shell.appendChild(instaBadge);
 
   root.appendChild(shell);
 
   let animRaf = null;
-  let sequential = false;
+  let sequential = true;
   let xrayActive = false;
 
   const scene = new CubeNetScene(canvasMount, {
@@ -231,10 +243,13 @@ function init() {
   function updateSliderUI(progress) {
     const pct = Math.round(progress * 100);
     foldSlider.value = String(pct);
+    const stepNum = Math.round(progress * 5);
     if (pct === 0) {
-      percentBadge.textContent = '%0 Açık';
+      percentBadge.textContent = '%0 Açık (0/5)';
     } else if (pct === 100) {
-      percentBadge.textContent = '%100 Kapalı';
+      percentBadge.textContent = '%100 Kapalı (5/5)';
+    } else if (sequential) {
+      percentBadge.textContent = `%${pct} (${stepNum}/5 Kenar)`;
     } else {
       percentBadge.textContent = `%${pct} Katlı`;
     }
@@ -245,7 +260,8 @@ function init() {
     const animTarget = Math.max(0, Math.min(1, target));
     const startVal = scene.foldProgress;
     const startTime = performance.now();
-    const duration = Math.max(260, Math.abs(animTarget - startVal) * 1400);
+    const baseMs = sequential ? 2400 : 1400;
+    const duration = Math.max(280, Math.abs(animTarget - startVal) * baseMs);
 
     const step = (now) => {
       const t = Math.min(1, (now - startTime) / duration);
@@ -291,7 +307,8 @@ function init() {
     sequential = !sequential;
     scene.setSequential(sequential);
     seqBtn.classList.toggle('active', sequential);
-    seqBtn.textContent = sequential ? 'Mod: Adım Adım' : 'Mod: Hepsi Birlikte';
+    seqBtn.textContent = sequential ? 'Mod: Tek Tek (1 Kenar)' : 'Mod: Hepsi Birlikte';
+    updateSliderUI(scene.foldProgress);
     playClick();
   });
 
@@ -300,7 +317,7 @@ function init() {
       sequential = true;
       scene.setSequential(true);
       seqBtn.classList.add('active');
-      seqBtn.textContent = 'Mod: Adım Adım';
+      seqBtn.textContent = 'Mod: Tek Tek (1 Kenar)';
     }
     const currentStep = Math.round(scene.foldProgress * 5);
     playFold();
@@ -312,7 +329,7 @@ function init() {
       sequential = true;
       scene.setSequential(true);
       seqBtn.classList.add('active');
-      seqBtn.textContent = 'Mod: Adım Adım';
+      seqBtn.textContent = 'Mod: Tek Tek (1 Kenar)';
     }
     const currentStep = Math.round(scene.foldProgress * 5);
     playFold();

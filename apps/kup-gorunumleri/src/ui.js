@@ -224,7 +224,19 @@ export class CubeUI {
     instaBadge.href = 'https://www.instagram.com/ciftci_selma/';
     instaBadge.target = '_blank';
     instaBadge.rel = 'noopener noreferrer';
-    instaBadge.innerHTML = '<span class="insta-icon" aria-hidden="true">IG</span><span>@ciftci_selma</span>';
+    instaBadge.innerHTML = `
+      <span class="insta-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2">
+          <rect x="3" y="3" width="18" height="18" rx="5"/>
+          <circle cx="12" cy="12" r="4"/>
+          <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/>
+        </svg>
+      </span>
+      <span class="insta-meta">
+        <span class="insta-handle">@ciftci_selma</span>
+        <span class="insta-sub">Özel Ders &amp; İletişim</span>
+      </span>
+    `;
     this.stageWrap.appendChild(instaBadge);
 
     // Right Collapsible Drawer (6 Views)

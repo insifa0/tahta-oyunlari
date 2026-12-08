@@ -25,10 +25,16 @@ Tarih: 8 Aralık 2026
 
 ### C. Küp Açılımı 3B (`apps/kup-acilimi`) ve Kağıt Katlama (`apps/kagit-katlama`)
 - **Küp Açılımı 3B:** Alt ortadaki geniş kontrol barı (`.bottom-dock`) ekranın **sol kenarına** dikey panel olarak taşındı; sağ üstteki tahmin kartı (`.face-card`) daha kompakt hale getirildi (`src/styles.css`, `src/main.js`).
+- **Tek Seferde 1 Kenar Katlama (Adım Adım Varsayılan Mod):** `src/scene.js` ve `src/main.js` içinde varsayılan katlama modu `sequential = true` (`Mod: Tek Tek (1 Kenar)`) olarak ayarlandı; butonlar `◀ 1 Kenar Aç` ve `1 Kenar Katla ▶` olarak netleştirildi, yüzde rozetine `(X/5 Kenar)` bilgisi eklendi ve animasyon süresi tek tek izlenebilecek şekilde akıcılaştırıldı.
 - **Kağıt Katlama:** Sahne üstündeki araç sekmeleri (`Tut & Katla`, `Makas`), `Kağıdı Aç` butonları ve `Önceki Adım Önizlemesi` ekranın **sol paneline** (`.left-panel`) alındı; tüm uygulama `100vh` tek ekrana sığdırıldı (`src/main.js`, `src/styles.css`).
 
-### D. Instagram Rozeti (`@ciftci_selma`)
-- Ana sayfa (`src/home.js`, `src/home.css`) üst menüsüne ve sağ alt köşesine, ayrıca tüm 4 alt uygulamanın sağ alt köşesine ekranı kapatmayan şık bir **`@ciftci_selma`** Instagram rozeti eklendi.
+### D. Instagram ve Özel Ders Görünürlüğü (`@ciftci_selma`)
+- **Ana Sayfa (`src/home.js`, `src/home.css`):** Üst menüye şık Instagram rozeti, Hero banner içine sağ tarafa belirgin **`@ciftci_selma — Özel Ders & İletişim`** kartı (`.teacher-promo-card`) ve sayfa altına sade iletişim footer'ı (`.portal-footer`) eklendi.
+- **Alt Uygulamalar:** Sağ alt köşedeki küçük rozet yerine, Instagram kamera SVG ikonlu, **`@ciftci_selma`** ve **`Özel Ders & İletişim`** yazılı, rahat okunan iki satırlı zarif kenar kartı (`.insta-badge`) uygulandı.
+
+### E. Projeye Özel Antigravity Skilleri (`.agents/skills/`)
+- `.agents/skills/tahta-oyunlari-tasarim/SKILL.md`: Akıllı tahta yerleşimi, `100vh` sığdırma, Toybox tema ve `@ciftci_selma` iletişim kartı standartları tanımlandı.
+- `.agents/skills/tahta-oyunlari-gelistirme/SKILL.md`: Proje mimarisi, PowerShell kuralları, Three.js dikkat noktaları ve test/build doğrulama akışı belgelendi.
 
 ---
 
@@ -44,6 +50,9 @@ Tarih: 8 Aralık 2026
    - *Dikkat Edilen Nokta:* Three.js'de `BoxGeometry` 6 materyal dizisini `[+x, -x, +y, -y, +z, -z]` sırasıyla bekler; `DICE_FACES` dizisi bu sıraya göre kuruldu ve `ghostMesh` tek materyal kullandığı için `'dice'` stringini `new THREE.Color('dice')` içine göndermemek adına fallback hex renk (`#f59e0b`) kullanıldı.
 4. **Tek Ekrana Sığdırma (`100vh`) ve Mobil Uyum:**
    - *Dikkat Edilen Nokta:* Masaüstü ve akıllı tahtada `height: 100vh; overflow: hidden;` tüm bileşenleri tek ekrana sığdırır ancak dar/mobil ekranlarda taşmaya yol açabilir. Bu nedenle `@media (max-width: 960px)` kuralında `height: auto; min-height: 100vh; overflow-y: auto;` geri dönüşü eklendi.
+5. **Aynı Değişken Adını (`footer`) İki Kez Tanımlama Hatası (`src/home.js`):**
+   - *Hata:* `src/home.js` içinde satır 210'da zaten `const footer` tanımlıyken, dosya sonunda ikinci kez `const footer` eklendiği için `vite build` sırasında `Identifier "footer" has already been declared` hatası alındı.
+   - *Çözüm / Kural:* Bir dosyaya yeni DOM elemanı eklemeden önce o isimde mevcut bir tanım olup olmadığını `Select-String` ile kontrol et; mevcut `footer` öğesini güncelle.
 
 ---
 
