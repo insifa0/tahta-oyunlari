@@ -1,4 +1,14 @@
-import { GRID_SIZE, GRID_MIN, GRID_MAX, Y_MIN, Y_MAX, VIEW_MAP, VIEWS } from './constants.js';
+import {
+  DICE_COLOR_ID,
+  DICE_FACE_BY_VIEW,
+  GRID_SIZE,
+  GRID_MIN,
+  GRID_MAX,
+  Y_MIN,
+  Y_MAX,
+  VIEW_MAP,
+  VIEWS,
+} from './constants.js';
 
 /**
  * Generates a canonical map key for integer cube coordinates.
@@ -73,14 +83,19 @@ export function computeProjection(cubesMap, viewId) {
     if (row < 0 || row >= GRID_SIZE || col < 0 || col >= GRID_SIZE) {
       continue;
     }
+    const diceFace = cube.color === DICE_COLOR_ID ? DICE_FACE_BY_VIEW[viewId] : null;
+    const cellColor = diceFace ? diceFace.color : cube.color;
+    const cellPips = diceFace ? diceFace.pips : null;
+
     const existing = cells[row][col];
     if (!existing) {
-      cells[row][col] = { color: cube.color, depth, count: 1 };
+      cells[row][col] = { color: cellColor, depth, count: 1, pips: cellPips };
     } else {
       existing.count += 1;
       if (depth < existing.depth) {
-        existing.color = cube.color;
+        existing.color = cellColor;
         existing.depth = depth;
+        existing.pips = cellPips;
       }
     }
   }

@@ -26,12 +26,15 @@ body {
 }
 
 .app-shell {
-  width: min(1240px, 100%);
+  width: min(1380px, 100%);
+  height: 100vh;
   margin: 0 auto;
-  padding: 12px 18px 26px;
+  padding: 10px 14px 12px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
+  overflow: hidden;
+  position: relative;
 }
 
 .top-bar {
@@ -113,13 +116,14 @@ body {
 /* Top Visual Storyboard Strip (0° -> Step 1 -> ... -> Step 5) */
 .storyboard-card {
   background: rgba(255, 251, 242, 0.96);
-  border: 3px solid var(--ink);
-  border-radius: 22px;
-  padding: 12px 14px;
-  box-shadow: 0 6px 0 #D9B382;
+  border: 2.5px solid var(--ink);
+  border-radius: 18px;
+  padding: 8px 12px;
+  box-shadow: 0 4px 0 #D9B382;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 .storyboard-head {
@@ -153,17 +157,17 @@ body {
 
 .story-step-card {
   flex: 0 0 auto;
-  min-width: 118px;
+  min-width: 100px;
   background: #FFFFFF;
-  border: 2.5px solid var(--ink);
-  border-radius: 16px;
-  padding: 8px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  padding: 6px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   cursor: pointer;
-  box-shadow: 0 3px 0 #E6C79C;
+  box-shadow: 0 2px 0 #E6C79C;
   transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
 
@@ -197,9 +201,9 @@ body {
 }
 
 .story-preview-box {
-  width: 68px;
-  height: 68px;
-  border-radius: 10px;
+  width: 48px;
+  height: 48px;
+  border-radius: 9px;
   border: 2px solid var(--ink);
   background: #FFFBF2;
   overflow: hidden;
@@ -220,30 +224,44 @@ body {
   color: var(--ink-muted);
 }
 
-/* Main Workspace */
+/* Main Workspace: Left Controls | Center Stage | Right Panel */
 .workspace {
+  flex: 1;
+  min-height: 0;
   display: grid;
-  grid-template-columns: 1fr 350px;
-  gap: 16px;
-  align-items: start;
+  grid-template-columns: 240px 1fr 270px;
+  gap: 12px;
+  align-items: stretch;
+}
+
+.left-panel {
+  background: #FFFBF2;
+  border: 2.5px solid var(--ink);
+  border-radius: 22px;
+  padding: 12px;
+  box-shadow: 0 5px 0 #D9B382;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
 }
 
 .stage-card {
   background: #FFFFFF;
   border: 3px solid var(--ink);
-  border-radius: 26px;
-  padding: 18px;
-  box-shadow: 0 8px 0 #D9B382;
+  border-radius: 24px;
+  padding: 12px;
+  box-shadow: 0 6px 0 #D9B382;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 16px;
+  justify-content: center;
+  min-height: 0;
 }
 
 .rotate-arena {
   position: relative;
-  width: min(380px, 78vw);
-  height: min(380px, 78vw);
+  width: min(350px, 46vh, 66vw);
+  height: min(350px, 46vh, 66vw);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -394,28 +412,41 @@ body {
   outline: none;
 }
 
-.rotate-buttons {
+.rotate-buttons,
+.mirror-buttons {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .btn-rotate-ccw {
   background: linear-gradient(180deg, #C084FC 0%, #A855F7 100%);
   color: #FFFFFF;
-  box-shadow: 0 5px 0 #6B21A8;
-  padding: 11px 18px;
-  font-size: 14.5px;
+  box-shadow: 0 4px 0 #6B21A8;
+  padding: 8px 12px;
+  font-size: 13px;
 }
 
 .btn-rotate-cw {
   background: linear-gradient(180deg, #2EE678 0%, #22C55E 100%);
   color: #0B2E16;
-  box-shadow: 0 5px 0 #15803D;
-  padding: 11px 18px;
-  font-size: 14.5px;
+  box-shadow: 0 4px 0 #15803D;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+.btn-mirror {
+  background: linear-gradient(180deg, #67E8F9 0%, #06B6D4 100%);
+  color: #083344;
+  box-shadow: 0 4px 0 #0E7490;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+.btn-mirror.active {
+  background: #FACC15;
+  color: var(--ink);
+  box-shadow: 0 4px 0 #CA8A04;
 }
 
 .limit-hint {
@@ -431,13 +462,14 @@ body {
 /* Side Panel */
 .side-panel {
   background: #FFFBF2;
-  border: 3px solid var(--ink);
-  border-radius: 24px;
-  padding: 16px;
-  box-shadow: 0 7px 0 #D9B382;
+  border: 2.5px solid var(--ink);
+  border-radius: 22px;
+  padding: 12px;
+  box-shadow: 0 5px 0 #D9B382;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
+  overflow-y: auto;
 }
 
 .panel-section-title {
@@ -491,7 +523,50 @@ body {
   display: none !important;
 }
 
-@media (max-width: 920px) {
+.insta-badge {
+  position: fixed;
+  right: 12px;
+  bottom: 8px;
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px 3px 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid var(--ink);
+  box-shadow: 0 2px 0 #D9B382;
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 900;
+  text-decoration: none;
+}
+
+.insta-badge:hover {
+  background: #FEF08A;
+}
+
+.insta-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+  color: #ffffff;
+  font-size: 8.5px;
+  font-weight: 900;
+  border: 1.5px solid var(--ink);
+}
+
+@media (max-width: 960px) {
+  .app-shell {
+    height: auto;
+    min-height: 100vh;
+    overflow-y: auto;
+  }
+
   .workspace {
     grid-template-columns: 1fr;
   }

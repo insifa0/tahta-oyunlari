@@ -109,7 +109,7 @@ function init() {
   faceCard.appendChild(oppositeBtn);
   shell.appendChild(faceCard);
 
-  // Bottom Control Dock
+  // Bottom Control Dock (styled as left side dock in CSS)
   const dock = el('div', 'bottom-dock');
 
   const sliderRow = el('div', 'slider-row');
@@ -158,6 +158,13 @@ function init() {
   controlsRow.appendChild(rightCtrls);
   dock.appendChild(controlsRow);
   shell.appendChild(dock);
+
+  const instaBadge = el('a', 'insta-badge');
+  instaBadge.href = 'https://www.instagram.com/ciftci_selma/';
+  instaBadge.target = '_blank';
+  instaBadge.rel = 'noopener noreferrer';
+  instaBadge.innerHTML = '<span class="insta-icon" aria-hidden="true">IG</span><span>@ciftci_selma</span>';
+  shell.appendChild(instaBadge);
 
   root.appendChild(shell);
 

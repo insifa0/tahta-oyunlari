@@ -4,6 +4,8 @@ import {
   PRESET_PATTERNS,
   QUICK_ANGLES,
   appendRotationStep,
+  flipGridHorizontal,
+  flipGridVertical,
   normalizeAngle,
   rotateGridCCW,
   rotateGridCW,
@@ -54,4 +56,22 @@ assert.equal(capped.length, MAX_STEPS);
 
 assert.ok(QUICK_ANGLES.includes(30));
 assert.ok(PRESET_PATTERNS.length >= 6);
+
+// Horizontal and vertical mirror (flip) tests
+const mirrorSample = [
+  ['#FF3B5C', null, '#FACC15'],
+  [null, '#22C55E', null],
+  [null, null, '#8B5CF6'],
+];
+assert.deepEqual(flipGridHorizontal(mirrorSample), [
+  ['#FACC15', null, '#FF3B5C'],
+  [null, '#22C55E', null],
+  ['#8B5CF6', null, null],
+]);
+assert.deepEqual(flipGridVertical(mirrorSample), [
+  [null, null, '#8B5CF6'],
+  [null, '#22C55E', null],
+  ['#FF3B5C', null, '#FACC15'],
+]);
+
 console.log('All 3x3 & multi-step rotation unit tests passed!');

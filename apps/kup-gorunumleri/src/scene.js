@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { COLORS, GRID_MAX, GRID_MIN, GRID_SIZE, Y_MAX, Y_MIN } from './constants.js';
+import { COLORS, DICE_COLOR_ID, DICE_FACES, GRID_MAX, GRID_MIN, GRID_SIZE, Y_MAX, Y_MIN } from './constants.js';
 import { cubeKey, isWithinBounds } from './projections.js';
 
 const ISO_POS = new THREE.Vector3(8.5, 7.5, 10.5);
@@ -18,6 +18,59 @@ function easeOutBack(t) {
   const c1 = 1.70158;
   const c3 = c1 + 1;
   return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+}
+
+const PIP_COORDS = {
+  1: [[0.5, 0.5]],
+  2: [[0.28, 0.28], [0.72, 0.72]],
+  3: [[0.28, 0.28], [0.5, 0.5], [0.72, 0.72]],
+  4: [[0.28, 0.28], [0.72, 0.28], [0.28, 0.72], [0.72, 0.72]],
+  5: [[0.28, 0.28], [0.72, 0.28], [0.5, 0.5], [0.28, 0.72], [0.72, 0.72]],
+  6: [[0.28, 0.24], [0.72, 0.24], [0.28, 0.5], [0.72, 0.5], [0.28, 0.76], [0.72, 0.76]],
+};
+
+function createDiceFaceTexture(colorHex, pips) {
+  const size = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+
+  // Base face color
+  ctx.fillStyle = colorHex;
+  ctx.fillRect(0, 0, size, size);
+
+  // Crisp inner border for toybox look
+  ctx.strokeStyle = 'rgba(45, 27, 14, 0.28)';
+  ctx.lineWidth = 14;
+  ctx.strokeRect(7, 7, size - 14, size - 14);
+
+  // Subtle top highlight
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+  ctx.fillRect(14, 14, size - 28, 22);
+
+  // Dice pips
+  const coords = PIP_COORDS[pips] || [];
+  const radius = size * 0.095;
+  for (const [nx, ny] of coords) {
+    const cx = nx * size;
+    const cy = ny * size;
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius + 3, 0, Math.PI * 2);
+    ctx.fillStyle = '#2D1B0E';
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fill();
+  }
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  return texture;
 }
 
 function createBadgeTexture(text, bgColor) {
@@ -385,11 +438,22 @@ export class CubeScene {
   _getMaterial(hex) {
     let mat = this.materialCache.get(hex);
     if (!mat) {
-      mat = new THREE.MeshStandardMaterial({
-        color: new THREE.Color(hex),
-        roughness: 0.35,
-        metalness: 0.05,
-      });
+      if (hex === DICE_COLOR_ID) {
+        mat = DICE_FACES.map((face) => {
+          const map = createDiceFaceTexture(face.color, face.pips);
+          return new THREE.MeshStandardMaterial({
+            map,
+            roughness: 0.35,
+            metalness: 0.05,
+          });
+        });
+      } else {
+        mat = new THREE.MeshStandardMaterial({
+          color: new THREE.Color(hex),
+          roughness: 0.35,
+          metalness: 0.05,
+        });
+      }
       this.materialCache.set(hex, mat);
     }
     return mat;
@@ -454,7 +518,7 @@ export class CubeScene {
       this.deleteHighlight.visible = false;
       const { x, y, z } = hit.placeCoords;
       if (isWithinBounds(x, y, z) && !this.cubes.has(cubeKey(x, y, z))) {
-        this.ghostMesh.material.color.set(this.activeColor);
+        this.ghostMesh.material.color.set(this.activeColor === DICE_COLOR_ID ? '#f59e0b' : this.activeColor);
         this.ghostMesh.position.set(x, y + 0.5, z);
         this.ghostMesh.visible = true;
         this.renderer.domElement.style.cursor = 'pointer';
@@ -617,7 +681,7 @@ export class CubeScene {
 
   setColor(hex) {
     this.activeColor = hex;
-    this.ghostMesh.material.color.set(hex);
+    this.ghostMesh.material.color.set(hex === DICE_COLOR_ID ? '#f59e0b' : hex);
   }
 
   _switchCamera(useOrtho) {

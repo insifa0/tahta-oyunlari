@@ -1,4 +1,4 @@
-import { COLORS, VIEWS } from './constants.js';
+import { COLORS, DICE_COLOR_ID, VIEWS } from './constants.js';
 import { PRESETS } from './presets.js';
 
 function el(tag, className, textContent) {
@@ -142,37 +142,23 @@ export class CubeUI {
     topBar.appendChild(topRight);
     this.stageWrap.appendChild(topBar);
 
-    // Bottom Stack (Hint Pill + Floating Dock)
-    const bottomStack = el('div', 'bottom-stack');
+    // Left Side Dock (moved from bottom center so teacher sees the whole 3D stage)
+    const sideDockWrap = el('div', 'side-dock-wrap');
+    const dock = el('div', 'side-dock');
 
-    // Helper Hint Pill
-    this.hintPill = el('div', 'hint-pill');
-    this.hintPill.appendChild(
-      el('span', null, 'Küp koymak için dokun • Çevirmek için sürükle')
-    );
-    const hintClose = el('button', 'hint-close', '×');
-    hintClose.type = 'button';
-    hintClose.setAttribute('aria-label', 'İpucunu kapat');
-    hintClose.addEventListener('click', () => {
-      this.hintPill.classList.add('hidden');
-    });
-    this.hintPill.appendChild(hintClose);
-    bottomStack.appendChild(this.hintPill);
-
-    // Bottom Floating Dock
-    const dock = el('div', 'bottom-dock');
-
-    this.addBtn = el('button', 'btn-pill btn-mode-add active', '+ Küp Ekle');
+    this.addBtn = el('button', 'btn-pill btn-mode-add active', '+ Ekle');
     this.addBtn.type = 'button';
+    this.addBtn.title = 'Küp Ekle';
     this.addBtn.addEventListener('click', () => this.handlers.onChangeMode('add'));
     dock.appendChild(this.addBtn);
 
-    this.deleteBtn = el('button', 'btn-pill btn-mode-delete', 'Küp Sil');
+    this.deleteBtn = el('button', 'btn-pill btn-mode-delete', 'Sil');
     this.deleteBtn.type = 'button';
+    this.deleteBtn.title = 'Küp Sil';
     this.deleteBtn.addEventListener('click', () => this.handlers.onChangeMode('delete'));
     dock.appendChild(this.deleteBtn);
 
-    dock.appendChild(el('div', 'dock-divider'));
+    dock.appendChild(el('div', 'dock-divider-h'));
 
     const palette = el('div', 'color-palette');
     this.colorSwatches = new Map();
@@ -186,9 +172,20 @@ export class CubeUI {
       palette.appendChild(sw);
       this.colorSwatches.set(c.hex, sw);
     }
+
+    // 6-face multi-color Dice Cube swatch
+    const diceSw = el('button', 'color-swatch color-swatch-dice');
+    diceSw.type = 'button';
+    diceSw.title = 'Zar Küpü (6 Yüzeyi Farklı Renk)';
+    diceSw.setAttribute('aria-label', 'Zar Küpü (6 Yüzeyi Farklı Renk)');
+    diceSw.innerHTML = '<span class="dice-pip-icon" aria-hidden="true"><span></span><span></span><span></span><span></span></span>';
+    diceSw.addEventListener('click', () => this.handlers.onChangeColor(DICE_COLOR_ID));
+    palette.appendChild(diceSw);
+    this.colorSwatches.set(DICE_COLOR_ID, diceSw);
+
     dock.appendChild(palette);
 
-    dock.appendChild(el('div', 'dock-divider'));
+    dock.appendChild(el('div', 'dock-divider-h'));
 
     this.undoBtn = el('button', 'btn-pill btn-action', 'Geri Al');
     this.undoBtn.type = 'button';
@@ -205,8 +202,30 @@ export class CubeUI {
     this.clearBtn.addEventListener('click', () => this.handlers.onClear());
     dock.appendChild(this.clearBtn);
 
-    bottomStack.appendChild(dock);
-    this.stageWrap.appendChild(bottomStack);
+    sideDockWrap.appendChild(dock);
+    this.stageWrap.appendChild(sideDockWrap);
+
+    // Compact corner hint pill (bottom-left, non-intrusive)
+    this.hintPill = el('div', 'hint-pill');
+    this.hintPill.appendChild(
+      el('span', null, 'Dokun: Küp koy • Sürükle: Çevir')
+    );
+    const hintClose = el('button', 'hint-close', '×');
+    hintClose.type = 'button';
+    hintClose.setAttribute('aria-label', 'İpucunu kapat');
+    hintClose.addEventListener('click', () => {
+      this.hintPill.classList.add('hidden');
+    });
+    this.hintPill.appendChild(hintClose);
+    this.stageWrap.appendChild(this.hintPill);
+
+    // Teacher Instagram watermark badge (bottom-right corner)
+    const instaBadge = el('a', 'insta-badge');
+    instaBadge.href = 'https://www.instagram.com/ciftci_selma/';
+    instaBadge.target = '_blank';
+    instaBadge.rel = 'noopener noreferrer';
+    instaBadge.innerHTML = '<span class="insta-icon" aria-hidden="true">IG</span><span>@ciftci_selma</span>';
+    this.stageWrap.appendChild(instaBadge);
 
     // Right Collapsible Drawer (6 Views)
     this.drawer = el('aside', 'views-drawer');
@@ -430,6 +449,12 @@ export class CubeUI {
             cell.style.backgroundColor = cellData.color;
             if (this.state.showCounts) {
               cell.textContent = String(cellData.count);
+            } else if (cellData.pips) {
+              cell.classList.add('has-pips');
+              cell.dataset.pips = String(cellData.pips);
+              for (let p = 0; p < cellData.pips; p++) {
+                cell.appendChild(el('span', 'proj-pip'));
+              }
             }
           }
           grid.appendChild(cell);

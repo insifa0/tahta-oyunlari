@@ -98,6 +98,50 @@ body {
   animation: floatReverse 6.4s ease-in-out infinite;
 }
 
+.insta-badge-inline,
+.insta-badge-corner {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px 5px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 2.5px solid var(--ink);
+  box-shadow: 0 3px 0 #D9B382;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 900;
+  text-decoration: none;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.insta-badge-inline:hover,
+.insta-badge-corner:hover {
+  transform: translateY(-1px);
+  background: #FEF08A;
+}
+
+.insta-badge-corner {
+  position: fixed;
+  right: 14px;
+  bottom: 12px;
+  z-index: 30;
+}
+
+.insta-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 900;
+  border: 1.5px solid var(--ink);
+}
+
 /* Navbar */
 .portal-nav {
   position: relative;

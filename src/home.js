@@ -64,6 +64,12 @@ function initHome() {
   document.addEventListener('fullscreenchange', () => {
     fullscreenBtn.textContent = document.fullscreenElement ? 'Tam Ekrandan Çık' : 'Tam Ekran';
   });
+  const navInsta = el('a', 'insta-badge-inline');
+  navInsta.href = 'https://www.instagram.com/ciftci_selma/';
+  navInsta.target = '_blank';
+  navInsta.rel = 'noopener noreferrer';
+  navInsta.innerHTML = '<span class="insta-icon" aria-hidden="true">IG</span><span>@ciftci_selma</span>';
+  navActions.appendChild(navInsta);
   navActions.appendChild(countBadge);
   navActions.appendChild(fullscreenBtn);
 
@@ -289,6 +295,13 @@ function initHome() {
 
   updateFilterButtons();
   renderCards();
+
+  const cornerInsta = el('a', 'insta-badge-corner');
+  cornerInsta.href = 'https://www.instagram.com/ciftci_selma/';
+  cornerInsta.target = '_blank';
+  cornerInsta.rel = 'noopener noreferrer';
+  cornerInsta.innerHTML = '<span class="insta-icon" aria-hidden="true">IG</span><span>@ciftci_selma</span>';
+  shell.appendChild(cornerInsta);
 }
 
 initHome();

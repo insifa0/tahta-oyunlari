@@ -85,4 +85,15 @@ assert.equal(all.bottom.visibleCount, 4);
 const emptyProj = computeProjection(new Map(), 'front');
 assert.equal(emptyProj.visibleCount, 0);
 
+// Check 6-face dice cube projections show distinct face colors & pips per view
+const diceMap = new Map([[cubeKey(0, 0, 0), { x: 0, y: 0, z: 0, color: 'dice' }]]);
+const diceAll = computeAllProjections(diceMap);
+assert.equal(diceAll.front.cells[6][3].pips, 1);
+assert.equal(diceAll.back.cells[6][3].pips, 6);
+assert.equal(diceAll.right.cells[6][3].pips, 3);
+assert.equal(diceAll.left.cells[6][3].pips, 4);
+assert.equal(diceAll.top.cells[3][3].pips, 2);
+assert.equal(diceAll.bottom.cells[3][3].pips, 5);
+assert.notEqual(diceAll.front.cells[6][3].color, diceAll.right.cells[6][3].color);
+
 console.log('All 6-view projection unit tests passed!');

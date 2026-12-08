@@ -14,6 +14,20 @@ export const COLORS = [
   { hex: '#fb923c', name: 'Turuncu' },
 ];
 
+export const DICE_COLOR_ID = 'dice';
+
+// BoxGeometry material order: +x (right), -x (left), +y (top), -y (bottom), +z (front), -z (back)
+export const DICE_FACES = [
+  { viewId: 'right', color: '#10B981', pips: 3, name: 'Sağ (3)' },
+  { viewId: 'left', color: '#3B82F6', pips: 4, name: 'Sol (4)' },
+  { viewId: 'top', color: '#FACC15', pips: 2, name: 'Üst (2)' },
+  { viewId: 'bottom', color: '#A855F7', pips: 5, name: 'Alt (5)' },
+  { viewId: 'front', color: '#FF3B5C', pips: 1, name: 'Ön (1)' },
+  { viewId: 'back', color: '#FB923C', pips: 6, name: 'Arka (6)' },
+];
+
+export const DICE_FACE_BY_VIEW = Object.fromEntries(DICE_FACES.map((f) => [f.viewId, f]));
+
 export const VIEWS = [
   {
     id: 'front',

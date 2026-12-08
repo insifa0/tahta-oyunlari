@@ -43,6 +43,8 @@ function init() {
     showGhost: true,
     showImageGrid: false, // Default OFF so uploaded/pasted images stay clean
     imageSrc: null,
+    flipX: false,
+    flipY: false,
   };
 
   const shell = el('div', 'app-shell');
@@ -103,20 +105,13 @@ function init() {
   storyboardCard.appendChild(storyboardStrip);
   shell.appendChild(storyboardCard);
 
-  // Main Workspace
+  // Main Workspace (Left Controls | Center Stage | Right Palette/Presets)
   const workspace = el('div', 'workspace');
 
-  // Left Stage Card
-  const stageCard = el('section', 'stage-card');
-  const arena = el('div', 'rotate-arena');
-  const activeLayer = el('div', 'active-layer');
-  const ghostLayer = el('div', 'ghost-layer');
-  arena.appendChild(activeLayer);
-  arena.appendChild(ghostLayer);
-  stageCard.appendChild(arena);
+  // Left Controls Panel (Angles, Rotate & Mirror)
+  const leftPanel = el('aside', 'left-panel');
 
-  // Custom Degree Picker + Rotate Buttons
-  const degreeControls = el('div', 'degree-controls');
+  leftPanel.appendChild(el('h3', 'panel-section-title', 'Döndürme Açısı'));
   const quickAnglesRow = el('div', 'quick-angles-row');
   const angleChipMap = new Map();
 
@@ -147,24 +142,45 @@ function init() {
     }
   });
   quickAnglesRow.appendChild(customInput);
-  degreeControls.appendChild(quickAnglesRow);
+  leftPanel.appendChild(quickAnglesRow);
 
   const rotateBtns = el('div', 'rotate-buttons');
-  const ccwBtn = el('button', 'btn-pill btn-rotate-ccw', '⟲ Saat Yönü Tersi (-90°)');
+  const ccwBtn = el('button', 'btn-pill btn-rotate-ccw', '⟲ Tersi (-90°)');
   ccwBtn.type = 'button';
   const cwBtn = el('button', 'btn-pill btn-rotate-cw', '⟳ Saat Yönü (+90°)');
   cwBtn.type = 'button';
   rotateBtns.appendChild(ccwBtn);
   rotateBtns.appendChild(cwBtn);
-  degreeControls.appendChild(rotateBtns);
+  leftPanel.appendChild(rotateBtns);
 
   const limitHint = el(
     'div',
     'limit-hint hidden',
-    'En fazla 5 döndürme adımı eklendi — Son Adımı Sil veya Sıfırla kullanabilirsiniz.'
+    'En fazla 5 adım eklendi — Sıfırla veya Son Adımı Sil kullanın.'
   );
-  degreeControls.appendChild(limitHint);
-  stageCard.appendChild(degreeControls);
+  leftPanel.appendChild(limitHint);
+
+  const mirrorSectionTitle = el('h3', 'panel-section-title', 'Ayna (Yansıma)');
+  mirrorSectionTitle.style.marginTop = '4px';
+  leftPanel.appendChild(mirrorSectionTitle);
+
+  const mirrorBtns = el('div', 'mirror-buttons');
+  const mirrorHBtn = el('button', 'btn-pill btn-mirror', '⇄ Yatay Ayna');
+  mirrorHBtn.type = 'button';
+  const mirrorVBtn = el('button', 'btn-pill btn-mirror', '⇅ Dikey Ayna');
+  mirrorVBtn.type = 'button';
+  mirrorBtns.appendChild(mirrorHBtn);
+  mirrorBtns.appendChild(mirrorVBtn);
+  leftPanel.appendChild(mirrorBtns);
+
+  // Center Stage Card (clean, unobstructed)
+  const stageCard = el('section', 'stage-card');
+  const arena = el('div', 'rotate-arena');
+  const activeLayer = el('div', 'active-layer');
+  const ghostLayer = el('div', 'ghost-layer');
+  arena.appendChild(activeLayer);
+  arena.appendChild(ghostLayer);
+  stageCard.appendChild(arena);
 
   // Right Side Panel
   const sidePanel = el('aside', 'side-panel');
@@ -265,9 +281,18 @@ function init() {
   imagePanel.appendChild(uploadBox);
   sidePanel.appendChild(imagePanel);
 
+  workspace.appendChild(leftPanel);
   workspace.appendChild(stageCard);
   workspace.appendChild(sidePanel);
   shell.appendChild(workspace);
+
+  const instaBadge = el('a', 'insta-badge');
+  instaBadge.href = 'https://www.instagram.com/ciftci_selma/';
+  instaBadge.target = '_blank';
+  instaBadge.rel = 'noopener noreferrer';
+  instaBadge.innerHTML = '<span class="insta-icon" aria-hidden="true">IG</span><span>@ciftci_selma</span>';
+  shell.appendChild(instaBadge);
+
   root.appendChild(shell);
 
   function loadImageFile(file) {
@@ -333,7 +358,7 @@ function init() {
     for (const [deg, chip] of angleChipMap.entries()) {
       chip.classList.toggle('active', deg === state.selectedDegree);
     }
-    ccwBtn.textContent = `⟲ Saat Yönü Tersi (-${state.selectedDegree}°)`;
+    ccwBtn.textContent = `⟲ Tersi (-${state.selectedDegree}°)`;
     cwBtn.textContent = `⟳ Saat Yönü (+${state.selectedDegree}°)`;
   }
 
@@ -391,7 +416,9 @@ function init() {
   function buildMiniPreviewNode(angle) {
     const box = el('div', 'story-preview-box');
     const inner = el('div', 'story-preview-inner');
-    inner.style.transform = `rotate(${angle}deg)`;
+    const sx = state.flipX ? -1 : 1;
+    const sy = state.flipY ? -1 : 1;
+    inner.style.transform = `scale(${sx}, ${sy}) rotate(${angle}deg)`;
 
     if (state.mode === 'grid') {
       const g = el('div', 'grid-3x3');
@@ -480,8 +507,14 @@ function init() {
     }
 
     const angle = getActiveAngle();
-    activeLayer.style.transform = `rotate(${angle}deg)`;
-    anglePill.textContent = `Açı: ${normalizeAngle(angle)}°`;
+    const sx = state.flipX ? -1 : 1;
+    const sy = state.flipY ? -1 : 1;
+    activeLayer.style.transform = `scale(${sx}, ${sy}) rotate(${angle}deg)`;
+    const mirrorLabels = [];
+    if (state.flipX) mirrorLabels.push('Yatay');
+    if (state.flipY) mirrorLabels.push('Dikey');
+    const mirrorSuffix = mirrorLabels.length > 0 ? ` • Ayna: ${mirrorLabels.join('+')}` : '';
+    anglePill.textContent = `Açı: ${normalizeAngle(angle)}°${mirrorSuffix}`;
   }
 
   function renderAll() {
@@ -493,6 +526,9 @@ function init() {
     ghostBtn.classList.toggle('active', state.showGhost);
     ghostBtn.textContent = state.showGhost ? 'Başlangıç İzi: Açık' : 'Başlangıç İzi: Kapalı';
 
+    mirrorHBtn.classList.toggle('active', state.flipX);
+    mirrorVBtn.classList.toggle('active', state.flipY);
+
     gridOverlayToggle.classList.toggle('active', state.showImageGrid);
     gridOverlayToggle.textContent = state.showImageGrid ? '3×3 Kılavuz: Açık' : '3×3 Kılavuz: Kapalı';
 
@@ -502,7 +538,7 @@ function init() {
     limitHint.classList.toggle('hidden', !capped);
 
     popStepBtn.disabled = state.steps.length === 0;
-    resetStepsBtn.disabled = state.steps.length === 0;
+    resetStepsBtn.disabled = state.steps.length === 0 && !state.flipX && !state.flipY;
 
     updateAngleChips();
     updatePalette();
@@ -535,10 +571,24 @@ function init() {
   });
 
   resetStepsBtn.addEventListener('click', () => {
-    if (state.steps.length === 0) return;
+    if (state.steps.length === 0 && !state.flipX && !state.flipY) return;
     state.steps = [];
     state.inspectedStep = null;
+    state.flipX = false;
+    state.flipY = false;
     playClick();
+    renderAll();
+  });
+
+  mirrorHBtn.addEventListener('click', () => {
+    state.flipX = !state.flipX;
+    playRotate();
+    renderAll();
+  });
+
+  mirrorVBtn.addEventListener('click', () => {
+    state.flipY = !state.flipY;
+    playRotate();
     renderAll();
   });
 

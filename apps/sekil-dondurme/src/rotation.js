@@ -100,6 +100,14 @@ export function rotateGridCCW(grid) {
   return next;
 }
 
+export function flipGridHorizontal(grid) {
+  return grid.map((row) => [...row].reverse());
+}
+
+export function flipGridVertical(grid) {
+  return [...grid].reverse().map((row) => [...row]);
+}
+
 export function normalizeAngle(deg) {
   return ((deg % 360) + 360) % 360;
 }

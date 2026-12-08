@@ -92,25 +92,23 @@ function init() {
   // Workspace
   const workspace = el('div', 'workspace');
 
-  // Main Paper Stage
-  const stageCard = el('section', 'stage-card');
+  // Left Side Panel (Mode Tabs + Unfold Actions + Previous Step Preview)
+  const leftPanel = el('aside', 'left-panel');
 
+  const modeBlock = el('div', 'panel-block');
+  modeBlock.appendChild(el('h3', 'panel-title', 'Araç Modu'));
   const modeTabs = el('div', 'mode-tabs');
-  const foldModeBtn = el('button', 'btn-pill active', '✋ Tut & Katla (Köşeden Çek)');
+  const foldModeBtn = el('button', 'btn-pill active', '✋ Tut & Katla');
   foldModeBtn.type = 'button';
-  const cutModeBtn = el('button', 'btn-pill', '✂️ Makas (Kesik At)');
+  const cutModeBtn = el('button', 'btn-pill', '✂️ Makas (Kesik)');
   cutModeBtn.type = 'button';
   modeTabs.appendChild(foldModeBtn);
   modeTabs.appendChild(cutModeBtn);
-  stageCard.appendChild(modeTabs);
+  modeBlock.appendChild(modeTabs);
+  leftPanel.appendChild(modeBlock);
 
-  const stageHint = el('div', 'stage-hint');
-
-  const mainCanvas = document.createElement('canvas');
-  mainCanvas.className = 'paper-canvas';
-  mainCanvas.width = 500;
-  mainCanvas.height = 500;
-
+  const unfoldBlock = el('div', 'panel-block');
+  unfoldBlock.appendChild(el('h3', 'panel-title', 'Kağıdı Aç'));
   const unfoldActions = el('div', 'unfold-actions');
   const stepUnfoldBtn = el('button', 'btn-pill', '1 Kat Aç');
   stepUnfoldBtn.type = 'button';
@@ -118,10 +116,20 @@ function init() {
   unfoldAllBtn.type = 'button';
   unfoldActions.appendChild(stepUnfoldBtn);
   unfoldActions.appendChild(unfoldAllBtn);
+  unfoldBlock.appendChild(unfoldActions);
+  leftPanel.appendChild(unfoldBlock);
+
+  // Main Paper Stage (center, clean)
+  const stageCard = el('section', 'stage-card');
+  const stageHint = el('div', 'stage-hint');
+
+  const mainCanvas = document.createElement('canvas');
+  mainCanvas.className = 'paper-canvas';
+  mainCanvas.width = 500;
+  mainCanvas.height = 500;
 
   stageCard.appendChild(stageHint);
   stageCard.appendChild(mainCanvas);
-  stageCard.appendChild(unfoldActions);
 
   // Side Controls
   const sidePanel = el('aside', 'side-panel');
@@ -228,11 +236,20 @@ function init() {
   prevWrap.appendChild(prevCanvas);
   prevWrap.appendChild(prevLabel);
   prevBlock.appendChild(prevWrap);
-  sidePanel.appendChild(prevBlock);
+  leftPanel.appendChild(prevBlock);
 
+  workspace.appendChild(leftPanel);
   workspace.appendChild(stageCard);
   workspace.appendChild(sidePanel);
   shell.appendChild(workspace);
+
+  const instaBadge = el('a', 'insta-badge');
+  instaBadge.href = 'https://www.instagram.com/ciftci_selma/';
+  instaBadge.target = '_blank';
+  instaBadge.rel = 'noopener noreferrer';
+  instaBadge.innerHTML = '<span class="insta-icon" aria-hidden="true">IG</span><span>@ciftci_selma</span>';
+  shell.appendChild(instaBadge);
+
   root.appendChild(shell);
 
   function toNormalized(clientX, clientY) {
