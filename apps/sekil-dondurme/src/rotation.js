@@ -8,6 +8,22 @@ export const PAINT_COLORS = [
   { hex: '#2D1B0E', name: 'Koyu' },
 ];
 
+export const PAINT_CANVAS_COLORS = [
+  { hex: '#FF3B5C', name: 'Kırmızı' },
+  { hex: '#EC4899', name: 'Pembe' },
+  { hex: '#FB923C', name: 'Turuncu' },
+  { hex: '#FACC15', name: 'Sarı' },
+  { hex: '#22C55E', name: 'Yeşil' },
+  { hex: '#84CC16', name: 'Açık Yeşil' },
+  { hex: '#06B6D4', name: 'Turkuaz' },
+  { hex: '#3B82F6', name: 'Mavi' },
+  { hex: '#1E3A8A', name: 'Lacivert' },
+  { hex: '#8B5CF6', name: 'Mor' },
+  { hex: '#2D1B0E', name: 'Siyah' },
+  { hex: '#9CA3AF', name: 'Gri' },
+  { hex: '#FFFFFF', name: 'Beyaz' },
+];
+
 export const QUICK_ANGLES = [15, 30, 45, 60, 90, 120, 180];
 export const MAX_STEPS = 5;
 
@@ -127,5 +143,21 @@ export function appendRotationStep(steps, deltaDeg) {
       cumulativeAngle,
       normalizedAngle: normalizeAngle(cumulativeAngle),
     },
+  ];
+}
+
+/**
+ * Returns the 4 rotational symmetry points (0°, 90°, 180°, 270° CW)
+ * around the center of a square canvas of given size.
+ */
+export function getFourWayRotatedPoints(x, y, size) {
+  const half = size / 2;
+  const dx = x - half;
+  const dy = y - half;
+  return [
+    { x: half + dx, y: half + dy },
+    { x: half - dy, y: half + dx },
+    { x: half - dx, y: half - dy },
+    { x: half + dy, y: half - dx },
   ];
 }

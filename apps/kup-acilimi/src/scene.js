@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { EDGE_CONFIG, FACES, NET_PRESETS, getStepProgress } from './nets.js';
+import { EDGE_CONFIG, FACES, NET_PRESETS, getStepProgress, rerootNetTree } from './nets.js';
 
 const THREE_FACE_CAM_POS = new THREE.Vector3(3.6, 3.2, 4.0);
 const THREE_FACE_TARGET = new THREE.Vector3(0, 0.45, 0);
@@ -101,8 +101,9 @@ export class CubeNetScene {
     this.callbacks = callbacks;
 
     this.netId = NET_PRESETS[0].id;
+    this.baseFaceId = 'bottom';
     this.foldProgress = 1;
-    this.sequential = true;
+    this.sequential = false;
     this.labelMode = 'name'; // 'name' | 'number' | 'dice' | 'arrow' | 'none'
     this.transparentMode = false;
     this.selectedFaceId = null;
@@ -164,6 +165,10 @@ export class CubeNetScene {
     this.tileGeo = new THREE.BoxGeometry(0.985, 0.044, 0.985);
     this.edgeGeo = new THREE.EdgesGeometry(this.tileGeo);
     this.edgeMat = new THREE.LineBasicMaterial({ color: 0x2d1b0e });
+    this.anchorRingGeo = new THREE.CylinderGeometry(0.135, 0.135, 0.01, 28);
+    this.anchorRingMat = new THREE.MeshBasicMaterial({ color: 0x2d1b0e });
+    this.anchorDotGeo = new THREE.CylinderGeometry(0.105, 0.105, 0.014, 28);
+    this.anchorDotMat = new THREE.MeshBasicMaterial({ color: 0x2563eb });
     this.raycaster = new THREE.Raycaster();
     this.pointerNDC = new THREE.Vector2();
   }
@@ -263,6 +268,7 @@ export class CubeNetScene {
   _rebuildNet() {
     this._disposeNetResources();
     const preset = NET_PRESETS.find((p) => p.id === this.netId) || NET_PRESETS[0];
+    const treeRoot = rerootNetTree(preset.root, this.baseFaceId);
 
     const buildNode = (nodeData, parentGroup) => {
       const faceMesh = this._createFaceMesh(nodeData.faceId);
@@ -289,7 +295,20 @@ export class CubeNetScene {
       }
     };
 
-    buildNode(preset.root, this.netGroup);
+    buildNode(treeRoot, this.netGroup);
+
+    const baseMesh = this.faceMeshes.get(this.baseFaceId);
+    if (baseMesh) {
+      for (const yOffset of [0.025, -0.025]) {
+        const ring = new THREE.Mesh(this.anchorRingGeo, this.anchorRingMat);
+        ring.position.y = yOffset;
+        const dot = new THREE.Mesh(this.anchorDotGeo, this.anchorDotMat);
+        dot.position.y = yOffset;
+        baseMesh.add(ring);
+        baseMesh.add(dot);
+      }
+    }
+
     this._applyFoldAngles();
     this._applySelectionHighlight();
   }
@@ -395,7 +414,16 @@ export class CubeNetScene {
 
   setNet(netId) {
     this.netId = netId;
+    this.baseFaceId = 'bottom';
     this._rebuildNet();
+    this.callbacks.onBaseFaceChange?.(this.baseFaceId);
+  }
+
+  setBaseFace(faceId) {
+    if (!faceId || !FACES[faceId]) return;
+    this.baseFaceId = faceId;
+    this._rebuildNet();
+    this.callbacks.onBaseFaceChange?.(this.baseFaceId);
   }
 
   setLabelMode(mode) {

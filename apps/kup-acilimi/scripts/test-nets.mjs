@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { NET_PRESETS, computeFaceCenters } from '../src/nets.js';
+import { FACES, NET_PRESETS, computeFaceCenters } from '../src/nets.js';
 
 const EXPECTED_CLOSED_CENTERS = {
   bottom: [0, 0, 0],
@@ -52,4 +52,19 @@ for (const preset of invalidNets) {
   assert.ok(uniquePositions.size < 6, `${preset.id} should collide (< 6 unique closed faces)`);
 }
 
-console.log(`All cube net folding tests passed (${validNets.length} valid + ${invalidNets.length} tuzak nets)!`);
+// Re-rooting test: any chosen baseFaceId should sit at [0, 0, 0] and form a valid 6-face unit cube
+for (const baseFaceId of Object.keys(FACES)) {
+  const open = computeFaceCenters('stairs', 0, false, baseFaceId);
+  assertVecClose(open[baseFaceId], [0, 0, 0], `rerooted open base ${baseFaceId}`);
+  const closed = computeFaceCenters('stairs', 1, false, baseFaceId);
+  assertVecClose(closed[baseFaceId], [0, 0, 0], `rerooted closed base ${baseFaceId}`);
+
+  const uniqueClosed = new Set(
+    Object.values(closed).map((p) => `${Math.round(p[0] * 2)},${Math.round(p[1] * 2)},${Math.round(p[2] * 2)}`)
+  );
+  assert.equal(uniqueClosed.size, 6, `rerooted stairs with base=${baseFaceId} should have 6 distinct faces`);
+  const oppId = FACES[baseFaceId].oppositeId;
+  assertVecClose(closed[oppId], [0, 1, 0], `rerooted opposite of ${baseFaceId} should be top [0,1,0]`);
+}
+
+console.log(`All cube net folding tests passed (${validNets.length} valid + ${invalidNets.length} tuzak nets + custom base rerooting)!`);

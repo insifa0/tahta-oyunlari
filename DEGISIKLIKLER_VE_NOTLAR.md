@@ -22,10 +22,22 @@ Tarih: 8 Aralık 2026
   - `src/rotation.js` içine `flipGridHorizontal` ve `flipGridVertical` fonksiyonları eklendi.
   - Sol panele **`⇄ Yatay Ayna`** ve **`⇅ Dikey Ayna`** butonları eklendi; hem **3×3 Desen** hem **Görsel** modunda, ayrıca üstteki adım önizlemelerinde anlık yansıtma çalışıyor. `Adımları Sıfırla` ayna durumunu da sıfırlıyor.
   - `scripts/test-rotation.mjs` içine yatay ve dikey ayna birim testleri eklendi.
+- **Kalemle Çiz (4 Kare — 90° Simetri) Modu Eklendi (14 Aralık 2026):**
+  - `src/rotation.js` içine 4-yönlü 90° döndürme simetrisi için `getFourWayRotatedPoints(x, y, size)` ve 13 renkli `PAINT_CANVAS_COLORS` paleti eklendi.
+  - `src/main.js` ve `src/styles.css` güncellenerek üst çubuğa **`Kalemle Çiz (4 Kare)`** modu eklendi: `480×480` tuvalde 4 kareden birine çizilen şekiller eşzamanlı olarak diğer 3 kareye 90°'şer derece döndürülerek çiziliyor.
+  - Sağ panelde `Kalem`, `Fırça`, `Boya Kovası` (4-yönlü simetrik flood fill), `Silgi`, 3 kalınlık seçeneği (`İnce`, `Orta`, `Kalın`), `Geri Al` (20 adım), `Temizle`, `4 Kare Çizgisi: Açık/Kapalı` ve `4× 90° Simetri: Açık/Kapalı` kontrolleri eklendi.
+  - `scripts/test-rotation.mjs` içine `getFourWayRotatedPoints` birim testi eklendi.
+- **Üstteki Döndürme Adımları Alanı Büyütme Özelliği Eklendi (14 Aralık 2026):**
+  - Üst şeritteki `.storyboard-card` alanına veya **`🔍 Adımları Büyüt`** butonuna tıklandığında `Başlangıç (0°)` ve en fazla 5 adımı `145×145px` büyük önizlemelerle yan yana gösteren modal pencere (`.story-modal-backdrop`) eklendi (`Esc`, `Kapat ✕` veya arka plana tıklama ile kapanır).
 
 ### C. Küp Açılımı 3B (`apps/kup-acilimi`) ve Kağıt Katlama (`apps/kagit-katlama`)
 - **Küp Açılımı 3B:** Alt ortadaki geniş kontrol barı (`.bottom-dock`) ekranın **sol kenarına** dikey panel olarak taşındı; sağ üstteki tahmin kartı (`.face-card`) daha kompakt hale getirildi (`src/styles.css`, `src/main.js`).
-- **Tek Seferde 1 Kenar Katlama (Adım Adım Varsayılan Mod):** `src/scene.js` ve `src/main.js` içinde varsayılan katlama modu `sequential = true` (`Mod: Tek Tek (1 Kenar)`) olarak ayarlandı; butonlar `◀ 1 Kenar Aç` ve `1 Kenar Katla ▶` olarak netleştirildi, yüzde rozetine `(X/5 Kenar)` bilgisi eklendi ve animasyon süresi tek tek izlenebilecek şekilde akıcılaştırıldı.
+- **Varsayılan Eşzamanlı Katlama (`Mod: Hepsi Birlikte`):** `src/scene.js` ve `src/main.js` içinde varsayılan katlama modu `sequential = false` (`Mod: Hepsi Birlikte`) olarak güncellendi; böylece açılım kapanırken tüm kenarlar aynı anda yavaşça (`1800ms`) merkeze doğru katlanıyor (istenirse `Mod: Tek Tek (1 Kenar)` ile tek tek katlamaya geçilebiliyor).
+- **Kullanıcı Seçimli Zemin Noktası (14 Aralık 2026):**
+  - `src/nets.js` içine `rerootNetTree(rootNode, baseFaceId)` eklendi; seçilen herhangi bir kare (`baseFaceId`) zemin kökü olarak atanıp diğer tüm yüzler BFS sırasıyla (`stepOrder: 1..5`) onun etrafında katlanıyor.
+  - `src/scene.js` içinde seçili zemin karesinin üzerinde 3B mavi zemin noktası (`anchorDotGeo`) gösterildi ve `setBaseFace(faceId)` eklendi.
+  - `src/main.js` ve `src/styles.css` içine üst çubukta **`🔵 Zemin Nokta Seç`** modu ve sağ kartta **`🔵 Bu Kareyi Zemin Yap`** butonu ile `Zemin: ...` durum göstergesi eklendi.
+  - `scripts/test-nets.mjs` içine tüm 6 yüz için yeniden kökleme (`rerootNetTree`) birim testleri eklendi.
 - **Kağıt Katlama:** Sahne üstündeki araç sekmeleri (`Tut & Katla`, `Makas`), `Kağıdı Aç` butonları ve `Önceki Adım Önizlemesi` ekranın **sol paneline** (`.left-panel`) alındı; tüm uygulama `100vh` tek ekrana sığdırıldı (`src/main.js`, `src/styles.css`).
 
 ### D. Instagram ve Özel Ders Görünürlüğü (`@ciftci_selma_`)

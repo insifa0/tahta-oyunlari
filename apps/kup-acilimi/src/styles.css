@@ -199,6 +199,35 @@ body,
   color: var(--ink-muted);
 }
 
+.base-status-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: #EFF6FF;
+  border: 1.5px solid #2563EB;
+  border-radius: 10px;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 900;
+  color: #1E3A8A;
+}
+
+.base-dot-icon {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #2563EB;
+  border: 1.5px solid #2D1B0E;
+  flex-shrink: 0;
+}
+
+.btn-blue-outline {
+  background: #EFF6FF;
+  color: #1E3A8A;
+  font-size: 12px;
+  padding: 6px 10px;
+}
+
 .face-pill-row {
   display: flex;
   align-items: center;

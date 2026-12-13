@@ -53,6 +53,8 @@ function init() {
   topLeft.appendChild(brandPill);
 
   const topRight = el('div', 'top-group');
+  const selectBaseBtn = el('button', 'btn-pill', '🔵 Zemin Nokta Seç');
+  selectBaseBtn.type = 'button';
   const threeFaceCamBtn = el('button', 'btn-pill active', '3 Yüzey Açısı');
   threeFaceCamBtn.type = 'button';
   const topCamBtn = el('button', 'btn-pill', 'Üstten Bak');
@@ -64,6 +66,7 @@ function init() {
   const fsBtn = el('button', 'btn-pill', 'Tam Ekran');
   fsBtn.type = 'button';
 
+  topRight.appendChild(selectBaseBtn);
   topRight.appendChild(threeFaceCamBtn);
   topRight.appendChild(topCamBtn);
   topRight.appendChild(xrayBtn);
@@ -104,12 +107,24 @@ function init() {
   oppositeBtn.type = 'button';
   oppositeBtn.disabled = true;
 
+  const setBaseBtn = el('button', 'btn-pill btn-blue-outline', '🔵 Bu Kareyi Zemin Yap');
+  setBaseBtn.type = 'button';
+  setBaseBtn.disabled = true;
+
+  const baseStatusRow = el('div', 'base-status-row');
+  const baseDotIcon = el('span', 'base-dot-icon');
+  const baseStatusText = el('span', null, 'Zemin: ALT (1)');
+  baseStatusRow.appendChild(baseDotIcon);
+  baseStatusRow.appendChild(baseStatusText);
+
   faceCard.appendChild(faceCardTitle);
+  faceCard.appendChild(baseStatusRow);
   faceCard.appendChild(faceInfo);
   faceCard.appendChild(guessPrompt);
   faceCard.appendChild(guessChoices);
   faceCard.appendChild(guessFeedback);
   faceCard.appendChild(oppositeBtn);
+  faceCard.appendChild(setBaseBtn);
   stageArea.appendChild(faceCard);
 
   // Bottom Control Dock (styled as left side dock in CSS)
@@ -146,7 +161,7 @@ function init() {
   leftCtrls.appendChild(openBtn);
   leftCtrls.appendChild(closeBtn);
 
-  const seqBtn = el('button', 'btn-pill active', 'Mod: Tek Tek (1 Kenar)');
+  const seqBtn = el('button', 'btn-pill', 'Mod: Hepsi Birlikte');
   seqBtn.type = 'button';
   const prevStepBtn = el('button', 'btn-pill', '◀ 1 Kenar Aç');
   prevStepBtn.type = 'button';
@@ -185,26 +200,41 @@ function init() {
   root.appendChild(shell);
 
   let animRaf = null;
-  let sequential = true;
+  let sequential = false;
   let xrayActive = false;
+  let selectBaseMode = false;
 
   const scene = new CubeNetScene(canvasMount, {
     onCameraManualOrbit() {
       threeFaceCamBtn.classList.remove('active');
       topCamBtn.classList.remove('active');
     },
+    onBaseFaceChange(baseFaceId) {
+      const bf = FACES[baseFaceId];
+      if (bf) {
+        baseStatusText.textContent = `Zemin: ${bf.label} (${bf.number})`;
+      }
+      if (scene.selectedFaceId) {
+        setBaseBtn.disabled = scene.selectedFaceId === baseFaceId;
+      }
+    },
     onFaceSelect(faceId, oppShown) {
+      if (selectBaseMode && faceId) {
+        scene.setBaseFace(faceId);
+        playClick();
+      }
       guessFeedback.classList.add('hidden');
       guessChoices.innerHTML = '';
 
       if (!faceId) {
         faceSwatch.style.backgroundColor = '#FEF08A';
-        faceName.textContent = 'Bir yüzeye tıklayın';
+        faceName.textContent = selectBaseMode ? 'Zemin olacak kareye tıklayın' : 'Bir yüzeye tıklayın';
         guessPrompt.classList.add('hidden');
         guessChoices.classList.add('hidden');
         oppositeBtn.disabled = true;
         oppositeBtn.classList.remove('active');
         oppositeBtn.textContent = 'Karşı Yüzü Göster';
+        setBaseBtn.disabled = true;
         return;
       }
 
@@ -241,6 +271,7 @@ function init() {
       oppositeBtn.disabled = false;
       oppositeBtn.classList.toggle('active', oppShown);
       oppositeBtn.textContent = oppShown ? 'Karşı Yüz Gizle' : 'Karşı Yüzü Göster';
+      setBaseBtn.disabled = faceId === scene.baseFaceId;
     },
   });
 
@@ -264,7 +295,7 @@ function init() {
     const animTarget = Math.max(0, Math.min(1, target));
     const startVal = scene.foldProgress;
     const startTime = performance.now();
-    const baseMs = sequential ? 2400 : 1400;
+    const baseMs = sequential ? 2400 : 1800;
     const duration = Math.max(280, Math.abs(animTarget - startVal) * baseMs);
 
     const step = (now) => {
@@ -354,6 +385,21 @@ function init() {
 
   oppositeBtn.addEventListener('click', () => {
     scene.setHighlightOpposite(!scene.highlightOpposite);
+    playClick();
+  });
+
+  setBaseBtn.addEventListener('click', () => {
+    if (!scene.selectedFaceId) return;
+    scene.setBaseFace(scene.selectedFaceId);
+    playClick();
+  });
+
+  selectBaseBtn.addEventListener('click', () => {
+    selectBaseMode = !selectBaseMode;
+    selectBaseBtn.classList.toggle('active', selectBaseMode);
+    if (!scene.selectedFaceId) {
+      faceName.textContent = selectBaseMode ? 'Zemin olacak kareye tıklayın' : 'Bir yüzeye tıklayın';
+    }
     playClick();
   });
 

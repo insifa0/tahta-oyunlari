@@ -1,12 +1,14 @@
 import './styles.css';
 import {
   MAX_STEPS,
+  PAINT_CANVAS_COLORS,
   PAINT_COLORS,
   PRESET_PATTERNS,
   QUICK_ANGLES,
   appendRotationStep,
   cloneGrid,
   createEmptyGrid,
+  getFourWayRotatedPoints,
   normalizeAngle,
 } from './rotation.js';
 import { isMuted, playClick, playRotate, setMuted } from '../../../src/shared/sound.js';
@@ -34,7 +36,7 @@ function init() {
   if (!root) return;
 
   const state = {
-    mode: 'grid', // 'grid' | 'image'
+    mode: 'grid', // 'grid' | 'image' | 'paint'
     grid: cloneGrid(PRESET_PATTERNS[0].grid),
     paintColor: PAINT_COLORS[0].hex,
     selectedDegree: 90,
@@ -45,6 +47,14 @@ function init() {
     imageSrc: null,
     flipX: false,
     flipY: false,
+    // Paint (4-quadrant 90° symmetry) state
+    paintTool: 'pen', // 'pen' | 'brush' | 'bucket' | 'eraser'
+    paintBrushSize: 'md', // 'sm' | 'md' | 'lg'
+    paintDrawColor: PAINT_CANVAS_COLORS[0].hex,
+    paintShowGrid: true,
+    paintSymmetry: true,
+    paintSnapshotUrl: null,
+    isStoryboardExpanded: false,
   };
 
   const shell = el('div', 'app-shell');
@@ -59,9 +69,12 @@ function init() {
 
   const modeGridBtn = el('button', 'btn-pill active', '3×3 Desen');
   modeGridBtn.type = 'button';
+  const modePaintBtn = el('button', 'btn-pill', 'Kalemle Çiz (4 Kare)');
+  modePaintBtn.type = 'button';
   const modeImageBtn = el('button', 'btn-pill', 'Görsel Yükle / Ctrl+V');
   modeImageBtn.type = 'button';
   topLeft.appendChild(modeGridBtn);
+  topLeft.appendChild(modePaintBtn);
   topLeft.appendChild(modeImageBtn);
 
   const topRight = el('div', 'top-group');
@@ -91,10 +104,13 @@ function init() {
     'Döndürme Adımları (0 / 5) — Her Adımı Yan Yana Gör'
   );
   const storyCtrls = el('div', 'top-group');
+  const expandStoryBtn = el('button', 'btn-pill', '🔍 Adımları Büyüt');
+  expandStoryBtn.type = 'button';
   const popStepBtn = el('button', 'btn-pill', 'Son Adımı Sil');
   popStepBtn.type = 'button';
   const resetStepsBtn = el('button', 'btn-pill', 'Adımları Sıfırla');
   resetStepsBtn.type = 'button';
+  storyCtrls.appendChild(expandStoryBtn);
   storyCtrls.appendChild(popStepBtn);
   storyCtrls.appendChild(resetStepsBtn);
 
@@ -283,6 +299,89 @@ function init() {
   imagePanel.appendChild(uploadBox);
   sidePanel.appendChild(imagePanel);
 
+  // Paint (4-Quadrant 90° Symmetry) Controls Section
+  const paintPanel = el('div', 'hidden paint-panel');
+  paintPanel.appendChild(el('h3', 'panel-section-title', 'Çizim Araçları (4 Kare)'));
+
+  const paintToolsGrid = el('div', 'paint-tools-grid');
+  const paintToolBtns = new Map();
+  const PAINT_TOOLS = [
+    { id: 'pen', label: '✏️ Kalem' },
+    { id: 'brush', label: '🖌️ Fırça' },
+    { id: 'bucket', label: '💧 Kova' },
+    { id: 'eraser', label: '🧽 Silgi' },
+  ];
+  for (const t of PAINT_TOOLS) {
+    const btn = el('button', 'btn-pill paint-tool-btn', t.label);
+    btn.type = 'button';
+    btn.addEventListener('click', () => {
+      state.paintTool = t.id;
+      playClick();
+      updatePaintControls();
+    });
+    paintToolsGrid.appendChild(btn);
+    paintToolBtns.set(t.id, btn);
+  }
+  paintPanel.appendChild(paintToolsGrid);
+
+  const sizeRow = el('div', 'paint-size-row');
+  const sizeBtns = new Map();
+  for (const sz of [
+    { id: 'sm', label: 'İnce' },
+    { id: 'md', label: 'Orta' },
+    { id: 'lg', label: 'Kalın' },
+  ]) {
+    const btn = el('button', 'btn-pill paint-size-btn', sz.label);
+    btn.type = 'button';
+    btn.addEventListener('click', () => {
+      state.paintBrushSize = sz.id;
+      playClick();
+      updatePaintControls();
+    });
+    sizeRow.appendChild(btn);
+    sizeBtns.set(sz.id, btn);
+  }
+  paintPanel.appendChild(sizeRow);
+
+  const paintPaletteTitle = el('h3', 'panel-section-title', 'Kalem Rengi');
+  paintPaletteTitle.style.marginTop = '8px';
+  paintPanel.appendChild(paintPaletteTitle);
+
+  const paintPaletteRow = el('div', 'palette-row paint-palette-row');
+  const paintSwatchMap = new Map();
+  for (const c of PAINT_CANVAS_COLORS) {
+    const sw = el('button', 'color-swatch paint-swatch');
+    sw.type = 'button';
+    sw.style.backgroundColor = c.hex;
+    sw.title = c.name;
+    sw.addEventListener('click', () => {
+      state.paintDrawColor = c.hex;
+      if (state.paintTool === 'eraser') state.paintTool = 'pen';
+      playClick();
+      updatePaintControls();
+    });
+    paintPaletteRow.appendChild(sw);
+    paintSwatchMap.set(c.hex, sw);
+  }
+  paintPanel.appendChild(paintPaletteRow);
+
+  const paintActionsGrid = el('div', 'paint-actions-grid');
+  const paintUndoBtn = el('button', 'btn-pill', '↩ Geri Al');
+  paintUndoBtn.type = 'button';
+  const paintClearBtn = el('button', 'btn-pill', '✕ Temizle');
+  paintClearBtn.type = 'button';
+  const paintGridToggle = el('button', 'btn-pill active', 'Kılavuz: Açık');
+  paintGridToggle.type = 'button';
+  const paintSymmetryToggle = el('button', 'btn-pill active', '90° Simetri: Açık');
+  paintSymmetryToggle.type = 'button';
+
+  paintActionsGrid.appendChild(paintUndoBtn);
+  paintActionsGrid.appendChild(paintClearBtn);
+  paintActionsGrid.appendChild(paintGridToggle);
+  paintActionsGrid.appendChild(paintSymmetryToggle);
+  paintPanel.appendChild(paintActionsGrid);
+  sidePanel.appendChild(paintPanel);
+
   const instaBadge = el('a', 'insta-badge');
   instaBadge.href = 'https://www.instagram.com/ciftci_selma_/';
   instaBadge.target = '_blank';
@@ -309,7 +408,278 @@ function init() {
   workspace.appendChild(sidePanel);
   shell.appendChild(workspace);
 
+  // Enlarged Storyboard Modal
+  const storyModalBackdrop = el('div', 'story-modal-backdrop hidden');
+  const storyModalCard = el('div', 'story-modal-card');
+  const storyModalHead = el('div', 'story-modal-head');
+  const storyModalTitle = el('h2', 'story-modal-title', 'Döndürme Adımları — Büyük Görünüm');
+  const storyModalCloseBtn = el('button', 'btn-pill', 'Kapat ✕');
+  storyModalCloseBtn.type = 'button';
+  storyModalHead.appendChild(storyModalTitle);
+  storyModalHead.appendChild(storyModalCloseBtn);
+  const storyModalGrid = el('div', 'story-modal-grid');
+  storyModalCard.appendChild(storyModalHead);
+  storyModalCard.appendChild(storyModalGrid);
+  storyModalBackdrop.appendChild(storyModalCard);
+  shell.appendChild(storyModalBackdrop);
+
   root.appendChild(shell);
+
+  // Persistent 4-Quadrant Paint Canvas (480x480)
+  const PAINT_SIZE = 480;
+  const paintCanvas = document.createElement('canvas');
+  paintCanvas.width = PAINT_SIZE;
+  paintCanvas.height = PAINT_SIZE;
+  paintCanvas.className = 'paint-canvas';
+  const paintCtx = paintCanvas.getContext('2d', { willReadFrequently: true });
+  const paintHistory = [];
+  const MAX_PAINT_HISTORY = 20;
+
+  function resetPaintCanvasSurface() {
+    paintCtx.fillStyle = '#FFFFFF';
+    paintCtx.fillRect(0, 0, PAINT_SIZE, PAINT_SIZE);
+    state.paintSnapshotUrl = paintCanvas.toDataURL('image/png');
+  }
+
+  function pushPaintHistory() {
+    paintHistory.push(paintCtx.getImageData(0, 0, PAINT_SIZE, PAINT_SIZE));
+    if (paintHistory.length > MAX_PAINT_HISTORY) paintHistory.shift();
+  }
+
+  function syncPaintSnapshot() {
+    state.paintSnapshotUrl = paintCanvas.toDataURL('image/png');
+  }
+
+  resetPaintCanvasSurface();
+
+  function hexToRgba(hex) {
+    const clean = hex.replace('#', '');
+    return [
+      parseInt(clean.slice(0, 2), 16),
+      parseInt(clean.slice(2, 4), 16),
+      parseInt(clean.slice(4, 6), 16),
+      255,
+    ];
+  }
+
+  function floodFillAt(imgData, sx, sy, fillRgba) {
+    const w = imgData.width;
+    const h = imgData.height;
+    const x0 = Math.max(0, Math.min(w - 1, Math.round(sx)));
+    const y0 = Math.max(0, Math.min(h - 1, Math.round(sy)));
+    const data = imgData.data;
+    const startIdx = (y0 * w + x0) * 4;
+    const tr = data[startIdx];
+    const tg = data[startIdx + 1];
+    const tb = data[startIdx + 2];
+    const ta = data[startIdx + 3];
+    const [fr, fg, fb, fa] = fillRgba;
+
+    if (
+      Math.abs(tr - fr) <= 4 &&
+      Math.abs(tg - fg) <= 4 &&
+      Math.abs(tb - fb) <= 4 &&
+      Math.abs(ta - fa) <= 4
+    ) {
+      return;
+    }
+
+    const visited = new Uint8Array(w * h);
+    const stack = [x0, y0];
+    const tol = 36;
+
+    while (stack.length > 0) {
+      const y = stack.pop();
+      const x = stack.pop();
+      const p = y * w + x;
+      if (visited[p]) continue;
+      const idx = p * 4;
+      if (
+        Math.abs(data[idx] - tr) > tol ||
+        Math.abs(data[idx + 1] - tg) > tol ||
+        Math.abs(data[idx + 2] - tb) > tol ||
+        Math.abs(data[idx + 3] - ta) > tol
+      ) {
+        continue;
+      }
+      visited[p] = 1;
+      data[idx] = fr;
+      data[idx + 1] = fg;
+      data[idx + 2] = fb;
+      data[idx + 3] = fa;
+
+      if (x > 0) stack.push(x - 1, y);
+      if (x < w - 1) stack.push(x + 1, y);
+      if (y > 0) stack.push(x, y - 1);
+      if (y < h - 1) stack.push(x, y + 1);
+    }
+  }
+
+  function getStrokeWidth() {
+    const map = {
+      pen: { sm: 3, md: 6, lg: 10 },
+      brush: { sm: 10, md: 16, lg: 24 },
+      eraser: { sm: 10, md: 18, lg: 28 },
+    };
+    return (map[state.paintTool] || map.pen)[state.paintBrushSize] || 6;
+  }
+
+  function mapClientToCanvas(clientX, clientY) {
+    const rect = arena.getBoundingClientRect();
+    const halfW = (paintCanvas.clientWidth || rect.width) / 2;
+    const halfH = (paintCanvas.clientHeight || rect.height) / 2;
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+
+    const nx = (clientX - cx) / halfW;
+    const ny = (clientY - cy) / halfH;
+
+    const sx = state.flipX ? -1 : 1;
+    const sy = state.flipY ? -1 : 1;
+    const ux = nx / sx;
+    const uy = ny / sy;
+
+    const rad = (-getActiveAngle() * Math.PI) / 180;
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+    const rx = ux * cos - uy * sin;
+    const ry = ux * sin + uy * cos;
+
+    return {
+      x: ((rx + 1) / 2) * PAINT_SIZE,
+      y: ((ry + 1) / 2) * PAINT_SIZE,
+    };
+  }
+
+  function drawSymmetricSegment(p0, p1) {
+    const color = state.paintTool === 'eraser' ? '#FFFFFF' : state.paintDrawColor;
+    const width = getStrokeWidth();
+    const pts0 = state.paintSymmetry
+      ? getFourWayRotatedPoints(p0.x, p0.y, PAINT_SIZE)
+      : [p0];
+    const pts1 = state.paintSymmetry
+      ? getFourWayRotatedPoints(p1.x, p1.y, PAINT_SIZE)
+      : [p1];
+
+    paintCtx.save();
+    paintCtx.strokeStyle = color;
+    paintCtx.fillStyle = color;
+    paintCtx.lineWidth = width;
+    paintCtx.lineCap = 'round';
+    paintCtx.lineJoin = 'round';
+
+    for (let i = 0; i < pts0.length; i++) {
+      const a = pts0[i];
+      const b = pts1[i];
+      paintCtx.beginPath();
+      paintCtx.moveTo(a.x, a.y);
+      paintCtx.lineTo(b.x, b.y);
+      paintCtx.stroke();
+    }
+    paintCtx.restore();
+  }
+
+  let isDrawing = false;
+  let lastPaintPt = null;
+
+  paintCanvas.addEventListener('pointerdown', (e) => {
+    if (state.mode !== 'paint') return;
+    e.preventDefault();
+    const pt = mapClientToCanvas(e.clientX, e.clientY);
+
+    if (state.paintTool === 'bucket') {
+      pushPaintHistory();
+      const imgData = paintCtx.getImageData(0, 0, PAINT_SIZE, PAINT_SIZE);
+      const rgba = hexToRgba(state.paintDrawColor);
+      const targets = state.paintSymmetry
+        ? getFourWayRotatedPoints(pt.x, pt.y, PAINT_SIZE)
+        : [pt];
+      for (const t of targets) {
+        floodFillAt(imgData, t.x, t.y, rgba);
+      }
+      paintCtx.putImageData(imgData, 0, 0);
+      syncPaintSnapshot();
+      playClick();
+      renderStoryboard();
+      updatePaintControls();
+      return;
+    }
+
+    pushPaintHistory();
+    isDrawing = true;
+    lastPaintPt = pt;
+    paintCanvas.setPointerCapture?.(e.pointerId);
+    drawSymmetricSegment(pt, pt);
+  });
+
+  paintCanvas.addEventListener('pointermove', (e) => {
+    if (!isDrawing || state.mode !== 'paint') return;
+    const pt = mapClientToCanvas(e.clientX, e.clientY);
+    drawSymmetricSegment(lastPaintPt, pt);
+    lastPaintPt = pt;
+  });
+
+  function finishStroke() {
+    if (!isDrawing) return;
+    isDrawing = false;
+    lastPaintPt = null;
+    syncPaintSnapshot();
+    renderStoryboard();
+    if (state.showGhost) renderArena();
+    updatePaintControls();
+  }
+
+  paintCanvas.addEventListener('pointerup', finishStroke);
+  paintCanvas.addEventListener('pointercancel', finishStroke);
+
+  paintUndoBtn.addEventListener('click', () => {
+    if (paintHistory.length === 0) return;
+    const prev = paintHistory.pop();
+    paintCtx.putImageData(prev, 0, 0);
+    syncPaintSnapshot();
+    playClick();
+    renderAll();
+  });
+
+  paintClearBtn.addEventListener('click', () => {
+    pushPaintHistory();
+    resetPaintCanvasSurface();
+    playClick();
+    renderAll();
+  });
+
+  paintGridToggle.addEventListener('click', () => {
+    state.paintShowGrid = !state.paintShowGrid;
+    playClick();
+    renderAll();
+  });
+
+  paintSymmetryToggle.addEventListener('click', () => {
+    state.paintSymmetry = !state.paintSymmetry;
+    playClick();
+    renderAll();
+  });
+
+  function updatePaintControls() {
+    for (const [id, btn] of paintToolBtns.entries()) {
+      btn.classList.toggle('active', id === state.paintTool);
+    }
+    for (const [sz, btn] of sizeBtns.entries()) {
+      btn.classList.toggle('active', sz === state.paintBrushSize);
+    }
+    for (const [hex, sw] of paintSwatchMap.entries()) {
+      sw.classList.toggle('active', hex === state.paintDrawColor && state.paintTool !== 'eraser');
+    }
+    paintUndoBtn.disabled = paintHistory.length === 0;
+    paintGridToggle.classList.toggle('active', state.paintShowGrid);
+    paintGridToggle.textContent = state.paintShowGrid
+      ? 'Kılavuz: Açık'
+      : 'Kılavuz: Kapalı';
+    paintSymmetryToggle.classList.toggle('active', state.paintSymmetry);
+    paintSymmetryToggle.textContent = state.paintSymmetry
+      ? '90° Simetri: Açık'
+      : '90° Simetri: Kapalı';
+  }
 
   function loadImageFile(file) {
     if (!file || !file.type.startsWith('image/')) return;
@@ -451,6 +821,13 @@ function init() {
         }
       }
       inner.appendChild(g);
+    } else if (state.mode === 'paint' && state.paintSnapshotUrl) {
+      const img = document.createElement('img');
+      img.src = state.paintSnapshotUrl;
+      img.style.width = '100%';
+      img.style.height = '100%';
+      img.style.objectFit = 'contain';
+      inner.appendChild(img);
     } else if (state.imageSrc) {
       const img = document.createElement('img');
       img.src = state.imageSrc;
@@ -463,31 +840,50 @@ function init() {
     return box;
   }
 
-  function renderStoryboard() {
-    storyboardStrip.innerHTML = '';
-    storyboardTitle.textContent = `Döndürme Adımları (${state.steps.length} / ${MAX_STEPS}) — Her Adımı Yan Yana Gör`;
+  function buildPaintElement(isGhost) {
+    const wrap = el('div', isGhost ? 'paint-stage ghost' : 'paint-stage');
+    if (isGhost) {
+      if (state.paintSnapshotUrl) {
+        const img = document.createElement('img');
+        img.src = state.paintSnapshotUrl;
+        img.alt = 'Başlangıç çizimi';
+        wrap.appendChild(img);
+      }
+      return wrap;
+    }
 
+    wrap.appendChild(paintCanvas);
+    if (state.paintShowGrid) {
+      const overlay = el('div', 'paint-quad-overlay');
+      for (let i = 0; i < 4; i++) overlay.appendChild(el('div'));
+      wrap.appendChild(overlay);
+    }
+    return wrap;
+  }
+
+  function populateStoryboardContainer(container, isLarge) {
+    container.innerHTML = '';
     const currentInspected =
       state.inspectedStep !== null ? state.inspectedStep : state.steps.length;
 
-    // Initial 0° card
-    const initCard = el('div', 'story-step-card');
+    const initCard = el('div', isLarge ? 'story-step-card large' : 'story-step-card');
     if (currentInspected === 0) initCard.classList.add('active');
     const initTop = el('div', 'story-step-top');
     initTop.appendChild(el('span', null, 'Başlangıç'));
     initCard.appendChild(initTop);
     initCard.appendChild(buildMiniPreviewNode(0));
     initCard.appendChild(el('span', 'story-angle-text', '0°'));
-    initCard.addEventListener('click', () => {
+    initCard.addEventListener('click', (e) => {
+      e.stopPropagation();
       state.inspectedStep = 0;
       playClick();
       renderAll();
     });
-    storyboardStrip.appendChild(initCard);
+    container.appendChild(initCard);
 
     for (const st of state.steps) {
-      storyboardStrip.appendChild(el('span', 'story-arrow', '→'));
-      const card = el('div', 'story-step-card');
+      if (!isLarge) container.appendChild(el('span', 'story-arrow', '→'));
+      const card = el('div', isLarge ? 'story-step-card large' : 'story-step-card');
       if (currentInspected === st.stepIndex) card.classList.add('active');
 
       const top = el('div', 'story-step-top');
@@ -500,12 +896,23 @@ function init() {
       const sign = st.deltaDeg >= 0 ? `+${st.deltaDeg}°` : `${st.deltaDeg}°`;
       card.appendChild(el('span', 'story-angle-text', `${sign} → ${st.normalizedAngle}°`));
 
-      card.addEventListener('click', () => {
+      card.addEventListener('click', (e) => {
+        e.stopPropagation();
         state.inspectedStep = st.stepIndex === state.steps.length ? null : st.stepIndex;
         playClick();
         renderAll();
       });
-      storyboardStrip.appendChild(card);
+      container.appendChild(card);
+    }
+  }
+
+  function renderStoryboard() {
+    storyboardTitle.textContent = `Döndürme Adımları (${state.steps.length} / ${MAX_STEPS}) — Her Adımı Yan Yana Gör`;
+    populateStoryboardContainer(storyboardStrip, false);
+    storyModalBackdrop.classList.toggle('hidden', !state.isStoryboardExpanded);
+    if (state.isStoryboardExpanded) {
+      storyModalTitle.textContent = `Döndürme Adımları (${state.steps.length} / ${MAX_STEPS}) — Büyük Görünüm`;
+      populateStoryboardContainer(storyModalGrid, true);
     }
   }
 
@@ -517,6 +924,9 @@ function init() {
     if (state.mode === 'grid') {
       ghostLayer.appendChild(build3x3Element(false, true));
       activeLayer.appendChild(build3x3Element(true, false));
+    } else if (state.mode === 'paint') {
+      ghostLayer.appendChild(buildPaintElement(true));
+      activeLayer.appendChild(buildPaintElement(false));
     } else {
       ghostLayer.appendChild(buildImageElement(false, true));
       activeLayer.appendChild(buildImageElement(true, false));
@@ -535,8 +945,10 @@ function init() {
 
   function renderAll() {
     modeGridBtn.classList.toggle('active', state.mode === 'grid');
+    modePaintBtn.classList.toggle('active', state.mode === 'paint');
     modeImageBtn.classList.toggle('active', state.mode === 'image');
     gridPanel.classList.toggle('hidden', state.mode !== 'grid');
+    paintPanel.classList.toggle('hidden', state.mode !== 'paint');
     imagePanel.classList.toggle('hidden', state.mode !== 'image');
 
     ghostBtn.classList.toggle('active', state.showGhost);
@@ -558,6 +970,7 @@ function init() {
 
     updateAngleChips();
     updatePalette();
+    updatePaintControls();
     renderStoryboard();
     renderArena();
   }
@@ -614,10 +1027,49 @@ function init() {
     renderAll();
   });
 
+  modePaintBtn.addEventListener('click', () => {
+    state.mode = 'paint';
+    playClick();
+    renderAll();
+  });
+
   modeImageBtn.addEventListener('click', () => {
     state.mode = 'image';
     playClick();
     renderAll();
+  });
+
+  function openStoryboardModal() {
+    state.isStoryboardExpanded = true;
+    playClick();
+    renderStoryboard();
+  }
+
+  function closeStoryboardModal() {
+    if (!state.isStoryboardExpanded) return;
+    state.isStoryboardExpanded = false;
+    playClick();
+    renderStoryboard();
+  }
+
+  expandStoryBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openStoryboardModal();
+  });
+
+  storyboardCard.addEventListener('click', (e) => {
+    if (e.target.closest('button')) return;
+    openStoryboardModal();
+  });
+
+  storyModalCloseBtn.addEventListener('click', closeStoryboardModal);
+  storyModalBackdrop.addEventListener('click', (e) => {
+    if (e.target === storyModalBackdrop) closeStoryboardModal();
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && state.isStoryboardExpanded) {
+      closeStoryboardModal();
+    }
   });
 
   ghostBtn.addEventListener('click', () => {

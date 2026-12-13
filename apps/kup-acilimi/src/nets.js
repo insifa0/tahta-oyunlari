@@ -317,10 +317,71 @@ function composeTransform(parentOrigin, parentBasis, edge, angle) {
   return { origin: nextOrigin, basis: nextBasis };
 }
 
-export function computeFaceCenters(netId, foldProgress, sequential = false) {
+export const OPPOSITE_EDGE = {
+  N: 'S',
+  S: 'N',
+  E: 'W',
+  W: 'E',
+};
+
+/**
+ * Re-roots a net tree so that `baseFaceId` becomes the stationary ground root
+ * and all other faces fold around it in BFS order (stepOrder 1..5).
+ */
+export function rerootNetTree(rootNode, baseFaceId = 'bottom') {
+  if (!baseFaceId || rootNode.faceId === baseFaceId) {
+    return rootNode;
+  }
+
+  const adj = new Map();
+  function addEdge(from, to, edge) {
+    if (!adj.has(from)) adj.set(from, []);
+    adj.get(from).push({ faceId: to, edge });
+  }
+
+  function buildGraph(node) {
+    if (!adj.has(node.faceId)) adj.set(node.faceId, []);
+    for (const child of node.children || []) {
+      addEdge(node.faceId, child.faceId, child.edge);
+      addEdge(child.faceId, node.faceId, OPPOSITE_EDGE[child.edge]);
+      buildGraph(child);
+    }
+  }
+  buildGraph(rootNode);
+
+  if (!adj.has(baseFaceId)) {
+    return rootNode;
+  }
+
+  const newRoot = { faceId: baseFaceId, children: [] };
+  const visited = new Set([baseFaceId]);
+  const queue = [newRoot];
+  let stepOrder = 1;
+
+  while (queue.length > 0) {
+    const curr = queue.shift();
+    for (const nb of adj.get(curr.faceId) || []) {
+      if (visited.has(nb.faceId)) continue;
+      visited.add(nb.faceId);
+      const childNode = {
+        faceId: nb.faceId,
+        edge: nb.edge,
+        stepOrder: stepOrder++,
+        children: [],
+      };
+      curr.children.push(childNode);
+      queue.push(childNode);
+    }
+  }
+
+  return newRoot;
+}
+
+export function computeFaceCenters(netId, foldProgress, sequential = false, baseFaceId = 'bottom') {
   const preset = NET_PRESETS.find((n) => n.id === netId);
   if (!preset) throw new Error(`Unknown netId: ${netId}`);
 
+  const treeRoot = rerootNetTree(preset.root, baseFaceId);
   const result = {};
   const identityBasis = [
     [1, 0, 0],
@@ -338,6 +399,6 @@ export function computeFaceCenters(netId, foldProgress, sequential = false) {
     }
   }
 
-  visit(preset.root, [0, 0, 0], identityBasis);
+  visit(treeRoot, [0, 0, 0], identityBasis);
   return result;
 }

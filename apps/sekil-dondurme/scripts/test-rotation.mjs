@@ -6,6 +6,7 @@ import {
   appendRotationStep,
   flipGridHorizontal,
   flipGridVertical,
+  getFourWayRotatedPoints,
   normalizeAngle,
   rotateGridCCW,
   rotateGridCW,
@@ -72,6 +73,15 @@ assert.deepEqual(flipGridVertical(mirrorSample), [
   [null, null, '#8B5CF6'],
   [null, '#22C55E', null],
   ['#FF3B5C', null, '#FACC15'],
+]);
+
+// 4-way 90° rotational symmetry points around center of 100x100 canvas
+const pts = getFourWayRotatedPoints(20, 10, 100);
+assert.deepEqual(pts, [
+  { x: 20, y: 10 },
+  { x: 90, y: 20 },
+  { x: 80, y: 90 },
+  { x: 10, y: 80 },
 ]);
 
 console.log('All 3x3 & multi-step rotation unit tests passed!');
